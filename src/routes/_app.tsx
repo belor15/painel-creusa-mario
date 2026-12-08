@@ -1,4 +1,5 @@
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect, useMatchRoute, useNavigate } from '@tanstack/react-router'
+import { HomeIcon } from 'lucide-react'
 import { SemAcesso, chamar } from '#/lib/api.ts'
 import { guardarUsuario, lerChave } from '#/lib/auth.ts'
 import AppSidebar from '#/components/AppSidebar.tsx'
@@ -41,7 +42,7 @@ function EscolhaPessoa() {
     <div
       role="group"
       aria-label="Ver de quem"
-      className="ml-auto flex rounded-full bg-muted p-1"
+      className="ml-auto flex shrink-0 rounded-full bg-muted p-1"
     >
       {PESSOAS.map((x) => (
         <button
@@ -55,7 +56,7 @@ function EscolhaPessoa() {
             })
           }
           className={cn(
-            'rounded-full px-3.5 py-1.5 text-base font-medium transition-colors md:px-5',
+            'rounded-full px-1.5 py-1.5 text-[0.95rem] font-medium whitespace-nowrap transition-colors min-[440px]:px-3 min-[440px]:text-base md:px-5',
             atual === x.value
               ? corBotaoPessoa(x.value)
               : 'text-muted-foreground hover:text-foreground',
@@ -68,14 +69,37 @@ function EscolhaPessoa() {
   )
 }
 
+function BotaoInicio() {
+  const { p } = Route.useSearch()
+  const matchRoute = useMatchRoute()
+  const naInicio = Boolean(matchRoute({ to: '/' }))
+  return (
+    <Link
+      to="/"
+      search={{ p }}
+      aria-current={naInicio ? 'page' : undefined}
+      className={cn(
+        'flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-[0.95rem] min-[440px]:text-base whitespace-nowrap font-semibold transition-colors md:px-4',
+        naInicio
+          ? 'bg-accent text-accent-foreground'
+          : 'border-2 border-primary text-primary hover:bg-accent',
+      )}
+    >
+      <HomeIcon className="size-5" />
+      Início
+    </Link>
+  )
+}
+
 function AppLayout() {
   return (
     <SidebarProvider>
       <NavigationProgress />
       <AppSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur md:px-4">
-          <SidebarTrigger className="size-10 [&_svg]:size-5" />
+        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-1 border-b bg-background/95 px-2 backdrop-blur min-[440px]:px-3 md:px-4">
+          <SidebarTrigger className="size-9 shrink-0 [&_svg]:size-5" />
+          <BotaoInicio />
           <EscolhaPessoa />
         </header>
         <main className="@container/main flex flex-1 flex-col gap-4 p-4 pb-10 md:p-8">
