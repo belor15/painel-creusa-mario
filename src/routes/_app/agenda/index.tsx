@@ -171,7 +171,7 @@ function Agenda() {
 
   const prefixo = `${ano}-${dois(mes + 1)}`
   const doMes = lista
-    .filter((a) => a.quando.startsWith(prefixo))
+    .filter((a) => !a.passado && a.quando.startsWith(prefixo))
     .sort((x, y) => x.quando.localeCompare(y.quando))
 
   return (
@@ -277,7 +277,7 @@ function Agenda() {
           {MESES[mes]} de {ano}
         </h2>
         {doMes.length === 0 ? (
-          <Vazio>Nada marcado neste mês.</Vazio>
+          <Vazio>Nada marcado daqui para frente neste mês.</Vazio>
         ) : (
           <ul className="space-y-3">
             {doMes.map((a) => (
