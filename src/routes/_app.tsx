@@ -81,9 +81,7 @@ function BotaoInicio() {
       aria-current={naInicio ? 'page' : undefined}
       className={cn(
         'flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-[0.95rem] min-[440px]:text-base whitespace-nowrap font-semibold transition-colors md:px-4',
-        naInicio
-          ? 'bg-accent text-accent-foreground'
-          : 'border-2 border-primary text-primary hover:bg-accent',
+        'bg-slate-600 text-white shadow-sm hover:bg-slate-700 dark:bg-slate-500',
       )}
     >
       <HomeIcon className="size-5" />

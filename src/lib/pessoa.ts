@@ -19,15 +19,15 @@ export function combina(deQuem: string, p: Pessoa): boolean {
 
 export function corPessoa(deQuem: string): string {
   if (deQuem === 'Creusa')
-    return 'bg-pink-100 text-pink-900 dark:bg-pink-950 dark:text-pink-100'
+    return 'bg-purple-100 text-purple-900 dark:bg-purple-950 dark:text-purple-100'
   if (deQuem === 'Mário')
-    return 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100'
+    return 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100'
   return 'bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-100'
 }
 
 export function corFaixa(deQuem: string): string {
-  if (deQuem === 'Creusa') return 'border-l-pink-300 dark:border-l-pink-700'
-  if (deQuem === 'Mário') return 'border-l-sky-300 dark:border-l-sky-700'
+  if (deQuem === 'Creusa') return 'border-l-purple-300 dark:border-l-purple-700'
+  if (deQuem === 'Mário') return 'border-l-amber-300 dark:border-l-amber-700'
   return 'border-l-border'
 }
 
@@ -47,22 +47,22 @@ export function tipoDeQuem(deQuem: string): TipoDia {
 /** Fundo claro por pessoa, com bom contraste para o texto. */
 export function corFundoDia(t: TipoDia): string {
   if (t === 'creusa')
-    return 'bg-pink-200 text-pink-950 dark:bg-pink-900 dark:text-pink-50'
+    return 'bg-purple-200 text-purple-950 dark:bg-purple-900 dark:text-purple-50'
   if (t === 'mario')
-    return 'bg-sky-200 text-sky-950 dark:bg-sky-900 dark:text-sky-50'
+    return 'bg-amber-200 text-amber-950 dark:bg-amber-900 dark:text-amber-50'
   return 'bg-slate-300 text-slate-950 dark:bg-slate-700 dark:text-slate-50'
 }
 
 export function corCartaoPessoa(t: TipoDia): string {
   if (t === 'creusa')
-    return 'bg-pink-50 border-pink-300 dark:bg-pink-950 dark:border-pink-800'
+    return 'bg-purple-50 border-purple-300 dark:bg-purple-950 dark:border-purple-800'
   if (t === 'mario')
-    return 'bg-sky-50 border-sky-300 dark:bg-sky-950 dark:border-sky-800'
+    return 'bg-amber-50 border-amber-300 dark:bg-amber-950 dark:border-amber-800'
   return 'bg-slate-100 border-slate-300 dark:bg-slate-900 dark:border-slate-700'
 }
 
 export function corBotaoPessoa(p: Pessoa): string {
   if (p === 'creusa' || p === 'mario')
-    return 'bg-[var(--pessoa-forte)] font-semibold text-white shadow-sm'
+    return 'bg-[var(--pessoa-forte)] font-semibold text-[var(--pessoa-texto)] shadow-sm'
   return 'bg-primary text-primary-foreground'
 }
