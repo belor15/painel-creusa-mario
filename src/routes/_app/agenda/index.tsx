@@ -138,7 +138,9 @@ function hojeISO(): string {
 function Agenda() {
   const { itens } = Route.useLoaderData()
   const pessoa = usePessoa()
-  const lista = itens.filter((a) => combina(a.deQuem, pessoa))
+  const lista = itens.filter(
+    (a) => !ehLembrete(a) && combina(a.deQuem, pessoa),
+  )
   const hoje = hojeISO()
 
   const [inicial] = useState(() => {
@@ -179,7 +181,7 @@ function Agenda() {
       <Titulo
         icon={CalendarDaysIcon}
         titulo="Agenda"
-        subtitulo="Consultas, exames e lembretes, por data"
+        subtitulo="Consultas e exames, por data"
         cor={CORES.agenda}
       />
 
@@ -264,10 +266,6 @@ function Agenda() {
           <li className="flex items-center gap-2">
             <span className={cn('size-5 rounded', corFundoDia('ambos'))} />
             Os dois
-          </li>
-          <li className="flex items-center gap-2">
-            <span className={cn('size-5 rounded', COR_FUNDO_LEMBRETE)} />
-            Lembrete
           </li>
         </ul>
       </section>
