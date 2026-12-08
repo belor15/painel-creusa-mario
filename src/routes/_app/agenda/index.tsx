@@ -177,7 +177,7 @@ function Agenda() {
     .sort((x, y) => x.quando.localeCompare(y.quando))
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6 lg:max-w-6xl">
       <Titulo
         icon={CalendarDaysIcon}
         titulo="Agenda"
@@ -185,7 +185,8 @@ function Agenda() {
         cor={CORES.agenda}
       />
 
-      <section className="space-y-3 rounded-2xl border bg-card p-3 md:p-5">
+      <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <section className="space-y-3 rounded-2xl border bg-card p-3 md:p-5 lg:sticky lg:top-20">
         <div className="flex items-center justify-between gap-2">
           <Button
             variant="outline"
@@ -241,7 +242,7 @@ function Agenda() {
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }}
                 className={cn(
-                  'flex aspect-square items-center justify-center rounded-xl text-xl font-semibold md:text-2xl',
+                  'flex aspect-square items-center justify-center rounded-xl text-xl font-semibold md:text-2xl lg:aspect-auto lg:h-12 lg:text-lg',
                   corDia ?? 'text-foreground',
                   iso === hoje && 'ring-2 ring-foreground',
                   iso === selecionado &&
@@ -289,6 +290,7 @@ function Agenda() {
           </ul>
         )}
       </section>
+      </div>
     </div>
   )
 }
