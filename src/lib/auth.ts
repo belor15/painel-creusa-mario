@@ -17,6 +17,7 @@ export function lerChave(): string {
 export function esquecerChave(): void {
   localStorage.removeItem(CHAVE_LS)
   localStorage.removeItem(NOME_LS)
+  localStorage.removeItem('painel-dados')
   avisar()
 }
 

@@ -26,22 +26,62 @@ export async function chamar<T>(acao: string, dados?: unknown): Promise<T> {
 export type Linha = Record<string, string | boolean | number> & { _linha: number }
 type Abas = Record<string, Array<Linha>>
 
-// Uma leitura só para todas as abas; as páginas reaproveitam por alguns segundos.
-let cache: { quando: number; dados: Promise<Abas> } | null = null
-const VALIDADE_MS = 15_000
+// Os dados ficam guardados no aparelho: a tela abre na hora com o que já tem
+// e busca a versão nova por trás. Quando chega, as páginas se atualizam.
+const GUARDADO = 'painel-dados'
+const FRESCO_MS = 20_000
 
-export function lerAbas(): Promise<Abas> {
-  if (cache && Date.now() - cache.quando < VALIDADE_MS) return cache.dados
-  const dados = chamar<{ abas: Abas }>('ler').then((r) => r.abas)
-  cache = { quando: Date.now(), dados }
-  dados.catch(() => {
-    cache = null
-  })
-  return dados
+let memoria: { quando: number; abas: Abas } | null = (() => {
+  try {
+    const t = localStorage.getItem(GUARDADO)
+    return t ? (JSON.parse(t) as { quando: number; abas: Abas }) : null
+  } catch {
+    return null
+  }
+})()
+let buscando: Promise<Abas> | null = null
+const ouvintes = new Set<() => void>()
+
+export function aoAtualizar(f: () => void): () => void {
+  ouvintes.add(f)
+  return () => ouvintes.delete(f)
 }
 
+function buscar(): Promise<Abas> {
+  if (buscando) return buscando
+  buscando = chamar<{ abas: Abas }>('ler')
+    .then((r) => {
+      memoria = { quando: Date.now(), abas: r.abas }
+      try {
+        localStorage.setItem(GUARDADO, JSON.stringify(memoria))
+      } catch {
+        /* sem espaço: segue sem guardar */
+      }
+      return r.abas
+    })
+    .finally(() => {
+      buscando = null
+    })
+  return buscando
+}
+
+export function lerAbas(): Promise<Abas> {
+  if (!memoria) return buscar()
+  if (Date.now() - memoria.quando > FRESCO_MS) {
+    const antes = memoria.quando
+    void buscar()
+      .then(() => {
+        if (memoria && memoria.quando !== antes) ouvintes.forEach((f) => f())
+      })
+      .catch(() => {})
+  }
+  return Promise.resolve(memoria.abas)
+}
+
+/** Depois de gravar: a próxima leitura busca de novo antes de mostrar. */
 export function limparCache(): void {
-  cache = null
+  memoria = null
+  localStorage.removeItem(GUARDADO)
 }
 
 export async function lerAba(nome: string): Promise<Array<Linha>> {
