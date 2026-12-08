@@ -13,7 +13,8 @@ export const CORES = {
     'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
   duvidas:
     'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200',
-  checklists: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
+  checklists:
+    'bg-[#efe2d2] text-[#7a4b22] dark:bg-[#3b2a1b] dark:text-[#ecd5bb]',
   contatos: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
 } as const
 

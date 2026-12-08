@@ -67,8 +67,8 @@ export function corBotaoPessoa(p: Pessoa): string {
   return 'bg-primary text-primary-foreground'
 }
 
-/** Lembretes têm cor própria: azul clarinho. */
+/** Lembretes têm cor própria: vermelho sutil. */
 export const COR_FUNDO_LEMBRETE =
-  'bg-sky-200 text-sky-950 dark:bg-sky-900 dark:text-sky-50'
+  'bg-red-200 text-red-950 dark:bg-red-900 dark:text-red-50'
 export const COR_CARTAO_LEMBRETE =
-  'bg-sky-50 border-sky-300 dark:bg-sky-950 dark:border-sky-800'
+  'bg-red-50 border-red-300 dark:bg-red-950 dark:border-red-800'
