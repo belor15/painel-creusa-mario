@@ -1,0 +1,271 @@
+import { createFileRoute } from '@tanstack/react-router'
+import {
+  BriefcaseIcon,
+  CalendarDaysIcon,
+  CarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  InfoIcon,
+  MapPinIcon,
+  PhoneIcon,
+} from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '#/components/ui/button.tsx'
+import { listAgenda } from '#/lib/painel.ts'
+import {
+  combina,
+  corCartaoPessoa,
+  corFundoDia,
+  tipoDeQuem,
+  tipoDia,
+} from '#/lib/pessoa.ts'
+import { usePessoa } from '#/lib/use-pessoa.ts'
+import {
+  CORES,
+  DataBloco,
+  Etiqueta,
+  Linha,
+  PessoaBadge,
+  Titulo,
+  Vazio,
+} from '#/components/painel.tsx'
+import { cn } from '#/lib/utils.ts'
+
+export const Route = createFileRoute('/_app/agenda/')({
+  loader: () => listAgenda(),
+  component: Agenda,
+})
+
+type Item = Awaited<ReturnType<typeof listAgenda>>['itens'][number]
+
+function CartaoAgenda({ item }: { item: Item }) {
+  return (
+    <article
+      className={cn(
+        'rounded-2xl border p-4 shadow-xs md:p-5',
+        corCartaoPessoa(tipoDeQuem(item.deQuem)),
+      )}
+    >
+      <div className="flex gap-4">
+        <DataBloco dia={item.dia} mes={item.mes} />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <PessoaBadge deQuem={item.deQuem} />
+            {item.tipo ? (
+              <Etiqueta className="bg-muted text-foreground">
+                {item.tipo}
+              </Etiqueta>
+            ) : null}
+          </div>
+          <h2 className="text-lg leading-snug font-semibold md:text-xl">
+            {item.compromisso}
+          </h2>
+          <p className="text-muted-foreground">
+            {item.dataLonga}
+            {item.hora ? ` · ${item.hora}` : ' · o dia todo'}
+          </p>
+          <dl className="space-y-1.5">
+            {item.sair ? (
+              <Linha icon={CarIcon} rotulo="Sair de casa">
+                {item.sair}
+              </Linha>
+            ) : null}
+            {item.local ? (
+              <Linha icon={MapPinIcon} rotulo="Onde">
+                {item.local}
+              </Linha>
+            ) : null}
+            {item.preparo ? (
+              <Linha icon={InfoIcon} rotulo="Preparo">
+                {item.preparo}
+              </Linha>
+            ) : null}
+            {item.levar ? (
+              <Linha icon={BriefcaseIcon} rotulo="Levar">
+                {item.levar}
+              </Linha>
+            ) : null}
+            {item.telefone ? (
+              <Linha icon={PhoneIcon} rotulo="Telefone">
+                {item.telefone}
+              </Linha>
+            ) : null}
+          </dl>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+const MESES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+]
+
+const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+
+function dois(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
+function hojeISO(): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  return partes
+}
+
+function Agenda() {
+  const { itens } = Route.useLoaderData()
+  const pessoa = usePessoa()
+  const lista = itens.filter((a) => combina(a.deQuem, pessoa))
+  const hoje = hojeISO()
+
+  const [inicial] = useState(() => {
+    const proximo = lista.find((a) => !a.passado && a.quando)
+    return proximo ? proximo.quando.slice(0, 10) : hoje
+  })
+  const [selecionado, setSelecionado] = useState(inicial)
+  const [ano, setAno] = useState(() => Number(inicial.slice(0, 4)))
+  const [mes, setMes] = useState(() => Number(inicial.slice(5, 7)) - 1)
+
+  const porDia = new Map<string, Item[]>()
+  for (const a of lista) {
+    if (!a.quando) continue
+    const k = a.quando.slice(0, 10)
+    porDia.set(k, [...(porDia.get(k) ?? []), a])
+  }
+
+  function mudarMes(delta: number) {
+    const d = new Date(Date.UTC(ano, mes + delta, 1))
+    setAno(d.getUTCFullYear())
+    setMes(d.getUTCMonth())
+  }
+
+  const primeiroDiaSemana = new Date(Date.UTC(ano, mes, 1)).getUTCDay()
+  const diasNoMes = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate()
+  const celulas: Array<number | null> = [
+    ...Array.from({ length: primeiroDiaSemana }, () => null),
+    ...Array.from({ length: diasNoMes }, (_, i) => i + 1),
+  ]
+
+  const doDia = porDia.get(selecionado) ?? []
+  const [sa, sm, sd] = selecionado.split('-')
+  const tituloDia = `${Number(sd)} de ${MESES[Number(sm) - 1] ?? ''} de ${sa}`
+
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <Titulo
+        icon={CalendarDaysIcon}
+        titulo="Agenda"
+        subtitulo="Consultas, exames e lembretes, por data"
+        cor={CORES.agenda}
+      />
+
+      <section className="space-y-3 rounded-2xl border bg-card p-3 md:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            variant="outline"
+            className="size-14 shrink-0"
+            aria-label="Mês anterior"
+            onClick={() => mudarMes(-1)}
+          >
+            <ChevronLeftIcon className="size-8" />
+          </Button>
+          <h2 className="text-center text-xl font-semibold md:text-2xl">
+            {MESES[mes]} de {ano}
+          </h2>
+          <Button
+            variant="outline"
+            className="size-14 shrink-0"
+            aria-label="Próximo mês"
+            onClick={() => mudarMes(1)}
+          >
+            <ChevronRightIcon className="size-8" />
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1 md:gap-2">
+          {SEMANA.map((s) => (
+            <div
+              key={s}
+              className="py-1 text-center text-sm font-semibold text-muted-foreground md:text-base"
+            >
+              {s}
+            </div>
+          ))}
+          {celulas.map((n, i) => {
+            if (n === null) return <div key={`v${i}`} />
+            const iso = `${ano}-${dois(mes + 1)}-${dois(n)}`
+            const doDiaItens = porDia.get(iso) ?? []
+            const tipo =
+              doDiaItens.length > 0
+                ? tipoDia(doDiaItens.map((a) => a.deQuem))
+                : null
+            return (
+              <button
+                key={iso}
+                type="button"
+                aria-label={`Dia ${n}${doDiaItens.length > 0 ? `, ${doDiaItens.length} compromisso(s)` : ''}`}
+                aria-pressed={iso === selecionado}
+                onClick={() => setSelecionado(iso)}
+                className={cn(
+                  'flex aspect-square items-center justify-center rounded-xl text-xl font-semibold md:text-2xl',
+                  tipo ? corFundoDia(tipo) : 'text-foreground',
+                  iso === hoje && 'ring-2 ring-foreground',
+                  iso === selecionado &&
+                    'outline-4 outline-offset-1 outline-primary',
+                )}
+              >
+                {n}
+              </button>
+            )
+          })}
+        </div>
+
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-base">
+          <li className="flex items-center gap-2">
+            <span className={cn('size-5 rounded', corFundoDia('creusa'))} />
+            Creusa
+          </li>
+          <li className="flex items-center gap-2">
+            <span className={cn('size-5 rounded', corFundoDia('mario'))} />
+            Mário
+          </li>
+          <li className="flex items-center gap-2">
+            <span className={cn('size-5 rounded', corFundoDia('ambos'))} />
+            Os dois
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">{tituloDia}</h2>
+        {doDia.length === 0 ? (
+          <Vazio>Nada marcado neste dia.</Vazio>
+        ) : (
+          <ul className="space-y-3">
+            {doDia.map((a) => (
+              <li key={a.id}>
+                <CartaoAgenda item={a} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}

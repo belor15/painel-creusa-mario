@@ -1,0 +1,258 @@
+import { Link, createFileRoute } from '@tanstack/react-router'
+import {
+  CalendarDaysIcon,
+  CarIcon,
+  ClipboardCheckIcon,
+  FileTextIcon,
+  FlaskConicalIcon,
+  ListTodoIcon,
+  MapPinIcon,
+  MessagesSquareIcon,
+  PhoneIcon,
+  PillIcon,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import {
+  listAgenda,
+  listChecklists,
+  listContatos,
+  listDuvidas,
+  listExames,
+  listPendencias,
+  listRelatorios,
+  listRemedios,
+} from '#/lib/painel.ts'
+import { useUsuario } from '#/lib/auth.ts'
+import { combina } from '#/lib/pessoa.ts'
+import { usePessoa } from '#/lib/use-pessoa.ts'
+import { CORES } from '#/components/painel.tsx'
+import { cn } from '#/lib/utils.ts'
+
+export const Route = createFileRoute('/_app/')({
+  loader: async () => {
+    const [
+      agenda,
+      pendencias,
+      exames,
+      remedios,
+      relatorios,
+      duvidas,
+      checklists,
+      contatos,
+    ] = await Promise.all([
+      listAgenda(),
+      listPendencias(),
+      listExames(),
+      listRemedios(),
+      listRelatorios(),
+      listDuvidas(),
+      listChecklists(),
+      listContatos(),
+    ])
+    return {
+      agenda,
+      pendencias,
+      exames,
+      remedios,
+      relatorios,
+      duvidas,
+      checklists,
+      contatos,
+    }
+  },
+  component: Inicio,
+})
+
+type Cartao = {
+  to:
+    | '/agenda'
+    | '/pendencias'
+    | '/exames'
+    | '/remedios'
+    | '/relatorios'
+    | '/duvidas'
+    | '/checklists'
+    | '/contatos'
+  titulo: string
+  resumo: string
+  icon: LucideIcon
+  cor: string
+}
+
+function qtd(n: number, um: string, varios: string): string {
+  return `${n} ${n === 1 ? um : varios}`
+}
+
+function Inicio() {
+  const d = Route.useLoaderData()
+  const pessoa = usePessoa()
+  const user = useUsuario()
+  const nome = user?.fullName.split(' ')[0] ?? ''
+
+  const proximos = d.agenda.itens.filter(
+    (a) => !a.passado && combina(a.deQuem, pessoa),
+  )
+  const proximo = proximos[0]
+  const pend = d.pendencias.filter((x) => !x.teste && combina(x.deQuem, pessoa))
+  const faltam = pend.filter((x) => x.situacao === 'Falta').length
+  const aguardando = pend.filter(
+    (x) => x.situacao === 'Aguardando resposta',
+  ).length
+  const semResultado = d.exames.filter(
+    (x) => combina(x.deQuem, pessoa) && x.situacao !== 'Resultado disponível',
+  ).length
+  const rem = d.remedios.filter((x) => combina(x.deQuem, pessoa))
+  const atencao = rem.filter((x) => x.destaque === 'Atenção').length
+  const rel = d.relatorios.filter((x) => combina(x.deQuem, pessoa)).length
+  const duv = d.duvidas.filter((x) => combina(x.deQuem, pessoa)).length
+  const listas = new Set(
+    d.checklists
+      .filter((x) => !x.teste && combina(x.deQuem, pessoa))
+      .map((x) => x.checklist),
+  ).size
+
+  const cartoes: Array<Cartao> = [
+    {
+      to: '/agenda',
+      titulo: 'Agenda',
+      resumo: proximos.length
+        ? qtd(proximos.length, 'compromisso marcado', 'compromissos marcados')
+        : 'Nada marcado',
+      icon: CalendarDaysIcon,
+      cor: CORES.agenda,
+    },
+    {
+      to: '/pendencias',
+      titulo: 'Pendências',
+      resumo: `${qtd(faltam, 'item', 'itens')} para fazer${aguardando ? ` · ${aguardando} aguardando` : ''}`,
+      icon: ListTodoIcon,
+      cor: CORES.pendencias,
+    },
+    {
+      to: '/exames',
+      titulo: 'Exames',
+      resumo: semResultado
+        ? qtd(semResultado, 'aguardando resultado', 'aguardando resultado')
+        : 'Todos com resultado',
+      icon: FlaskConicalIcon,
+      cor: CORES.exames,
+    },
+    {
+      to: '/remedios',
+      titulo: 'Remédios',
+      resumo: atencao
+        ? qtd(atencao, 'pede atenção', 'pedem atenção')
+        : qtd(rem.length, 'remédio', 'remédios'),
+      icon: PillIcon,
+      cor: CORES.remedios,
+    },
+    {
+      to: '/relatorios',
+      titulo: 'Relatórios médicos',
+      resumo: qtd(rel, 'relatório', 'relatórios'),
+      icon: FileTextIcon,
+      cor: CORES.relatorios,
+    },
+    {
+      to: '/duvidas',
+      titulo: 'Dúvidas para as consultas',
+      resumo: duv ? qtd(duv, 'pergunta', 'perguntas') : 'Nenhuma por enquanto',
+      icon: MessagesSquareIcon,
+      cor: CORES.duvidas,
+    },
+    {
+      to: '/checklists',
+      titulo: 'Antes de sair de casa',
+      resumo: qtd(listas, 'lista', 'listas'),
+      icon: ClipboardCheckIcon,
+      cor: CORES.checklists,
+    },
+    {
+      to: '/contatos',
+      titulo: 'Contatos',
+      resumo: qtd(d.contatos.length, 'contato', 'contatos'),
+      icon: PhoneIcon,
+      cor: CORES.contatos,
+    },
+  ]
+
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-8">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          {nome ? `Olá, ${nome}!` : 'Olá!'}
+        </h1>
+        <p className="mt-1 text-lg text-muted-foreground">
+          {d.agenda.hojeTexto}
+        </p>
+      </div>
+
+      {proximo ? (
+        <Link
+          to="/agenda"
+          search={true}
+          className="block rounded-3xl bg-primary p-5 text-primary-foreground shadow-sm transition hover:opacity-95 md:p-7"
+        >
+          <p className="text-sm font-semibold tracking-wide uppercase opacity-85">
+            Próximo compromisso
+          </p>
+          <div className="mt-3 flex items-start gap-4">
+            <div className="flex w-16 shrink-0 flex-col items-center rounded-2xl bg-white/20 py-2">
+              <span className="text-3xl leading-none font-bold">
+                {proximo.dia}
+              </span>
+              <span className="text-sm font-medium uppercase">
+                {proximo.mes}
+              </span>
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <p className="text-xl leading-snug font-semibold md:text-2xl">
+                {proximo.compromisso}
+              </p>
+              <p className="text-base opacity-95">
+                {proximo.deQuem} · {proximo.dataLonga}
+                {proximo.hora ? ` · ${proximo.hora}` : ''}
+              </p>
+              {proximo.sair ? (
+                <p className="flex items-center gap-2 text-base">
+                  <CarIcon className="size-4.5 shrink-0" />
+                  Sair de casa às {proximo.sair}
+                </p>
+              ) : null}
+              {proximo.local ? (
+                <p className="flex items-start gap-2 text-base">
+                  <MapPinIcon className="mt-1 size-4.5 shrink-0" />
+                  {proximo.local}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </Link>
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {cartoes.map((c) => (
+          <Link
+            key={c.to}
+            to={c.to}
+            search={true}
+            className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-xs transition hover:border-primary/40 hover:shadow-md md:p-5"
+          >
+            <span
+              className={cn(
+                'flex size-12 items-center justify-center rounded-xl',
+                c.cor,
+              )}
+            >
+              <c.icon className="size-6" />
+            </span>
+            <span className="text-lg leading-tight font-semibold">
+              {c.titulo}
+            </span>
+            <span className="text-sm text-muted-foreground">{c.resumo}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  )
+}
