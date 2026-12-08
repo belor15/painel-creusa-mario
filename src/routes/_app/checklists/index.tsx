@@ -88,7 +88,7 @@ function Checklists() {
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <Titulo
         icon={ClipboardCheckIcon}
-        titulo="Antes de sair de casa"
+        titulo="Checklist"
         subtitulo="Toque no item quando ele estiver separado"
         cor={CORES.checklists}
       />

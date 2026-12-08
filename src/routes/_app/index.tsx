@@ -163,7 +163,7 @@ function Inicio() {
     },
     {
       to: '/checklists',
-      titulo: 'Antes de sair de casa',
+      titulo: 'Checklist',
       resumo: qtd(listas, 'lista', 'listas'),
       icon: ClipboardCheckIcon,
       cor: CORES.checklists,
@@ -176,6 +176,9 @@ function Inicio() {
       cor: CORES.contatos,
     },
   ]
+
+  const ORDEM: Array<string> = ['/agenda', '/checklists', '/remedios', '/exames', '/relatorios', '/duvidas', '/pendencias', '/contatos']
+  cartoes.sort((a, b) => ORDEM.indexOf(a.to) - ORDEM.indexOf(b.to))
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">

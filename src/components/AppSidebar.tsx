@@ -38,20 +38,16 @@ type NavItem = {
 const NAV: Array<NavItem> = [
   { to: APP_HOME, label: 'Início', icon: HomeIcon },
   { to: '/agenda', label: 'Agenda', icon: CalendarDaysIcon },
-  { to: '/pendencias', label: 'Pendências', icon: ListTodoIcon },
-  { to: '/exames', label: 'Exames', icon: FlaskConicalIcon },
+  { to: '/checklists', label: 'Checklist', icon: ClipboardCheckIcon },
   { to: '/remedios', label: 'Remédios', icon: PillIcon },
+  { to: '/exames', label: 'Exames', icon: FlaskConicalIcon },
   { to: '/relatorios', label: 'Relatórios médicos', icon: FileTextIcon },
   {
     to: '/duvidas',
     label: 'Dúvidas para as consultas',
     icon: MessagesSquareIcon,
   },
-  {
-    to: '/checklists',
-    label: 'Antes de sair de casa',
-    icon: ClipboardCheckIcon,
-  },
+  { to: '/pendencias', label: 'Pendências', icon: ListTodoIcon },
   { to: '/contatos', label: 'Contatos', icon: PhoneIcon },
 ]
 
