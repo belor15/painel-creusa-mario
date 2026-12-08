@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, createFileRoute, redirect, useMatchRoute, useNavigate } from '@tanstack/react-router'
 import { HomeIcon } from 'lucide-react'
 import { SemAcesso, chamar } from '#/lib/api.ts'
@@ -92,6 +93,12 @@ function BotaoInicio() {
 }
 
 function AppLayout() {
+  const { p } = Route.useSearch()
+  useEffect(() => {
+    const el = document.documentElement
+    if (p) el.dataset.pessoa = p
+    else delete el.dataset.pessoa
+  }, [p])
   return (
     <SidebarProvider>
       <NavigationProgress />

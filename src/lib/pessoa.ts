@@ -62,9 +62,7 @@ export function corCartaoPessoa(t: TipoDia): string {
 }
 
 export function corBotaoPessoa(p: Pessoa): string {
-  if (p === 'creusa')
-    return 'bg-pink-200 text-pink-950 dark:bg-pink-800 dark:text-pink-50'
-  if (p === 'mario')
-    return 'bg-sky-200 text-sky-950 dark:bg-sky-800 dark:text-sky-50'
+  if (p === 'creusa' || p === 'mario')
+    return 'bg-[var(--pessoa-forte)] font-semibold text-white shadow-sm'
   return 'bg-primary text-primary-foreground'
 }
