@@ -198,14 +198,14 @@ export function diaSemanaCurto(quando: string): string {
     weekday: 'short',
   }).format(d)
   const n = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(curto)
-  return ['dom', '2ª', '3ª', '4ª', '5ª', '6ª', 'sáb'][n] ?? ''
+  return ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'][n] ?? ''
 }
 
 /** "13:15" -> "13h15"; "14:00" -> "14h" */
 export function horaCurta(hora: string): string {
   const [h, m] = hora.split(':')
   if (!h) return ''
-  return m && m !== '00' ? `${Number(h)}h${m}` : `${Number(h)}h`
+  return `${h.trim().padStart(2, '0')}:${(m ?? '00').trim().padStart(2, '0').slice(0, 2)}`
 }
 
 // ---------- Pendências ----------
