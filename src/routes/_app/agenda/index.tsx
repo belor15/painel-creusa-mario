@@ -11,8 +11,10 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '#/components/ui/button.tsx'
-import { listAgenda } from '#/lib/painel.ts'
+import { ehLembrete, listAgenda } from '#/lib/painel.ts'
 import {
+  COR_CARTAO_LEMBRETE,
+  COR_FUNDO_LEMBRETE,
   combina,
   corCartaoPessoa,
   corFundoDia,
@@ -38,12 +40,17 @@ export const Route = createFileRoute('/_app/agenda/')({
 
 type Item = Awaited<ReturnType<typeof listAgenda>>['itens'][number]
 
-function CartaoAgenda({ item }: { item: Item }) {
+function CartaoAgenda({ item, marcado }: { item: Item; marcado?: boolean }) {
   return (
     <article
+      id={`dia-${item.quando.slice(0, 10)}`}
       className={cn(
-        'rounded-2xl border p-4 shadow-xs md:p-5',
-        corCartaoPessoa(tipoDeQuem(item.deQuem)),
+        'scroll-mt-20 rounded-2xl border p-4 shadow-xs md:p-5',
+        ehLembrete(item)
+          ? COR_CARTAO_LEMBRETE
+          : corCartaoPessoa(tipoDeQuem(item.deQuem)),
+        item.passado && 'opacity-60',
+        marcado && 'ring-4 ring-primary',
       )}
     >
       <div className="flex gap-4">
@@ -138,7 +145,7 @@ function Agenda() {
     const proximo = lista.find((a) => !a.passado && a.quando)
     return proximo ? proximo.quando.slice(0, 10) : hoje
   })
-  const [selecionado, setSelecionado] = useState(inicial)
+  const [selecionado, setSelecionado] = useState('')
   const [ano, setAno] = useState(() => Number(inicial.slice(0, 4)))
   const [mes, setMes] = useState(() => Number(inicial.slice(5, 7)) - 1)
 
@@ -162,9 +169,10 @@ function Agenda() {
     ...Array.from({ length: diasNoMes }, (_, i) => i + 1),
   ]
 
-  const doDia = porDia.get(selecionado) ?? []
-  const [sa, sm, sd] = selecionado.split('-')
-  const tituloDia = `${Number(sd)} de ${MESES[Number(sm) - 1] ?? ''} de ${sa}`
+  const prefixo = `${ano}-${dois(mes + 1)}`
+  const doMes = lista
+    .filter((a) => a.quando.startsWith(prefixo))
+    .sort((x, y) => x.quando.localeCompare(y.quando))
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -211,20 +219,28 @@ function Agenda() {
             if (n === null) return <div key={`v${i}`} />
             const iso = `${ano}-${dois(mes + 1)}-${dois(n)}`
             const doDiaItens = porDia.get(iso) ?? []
-            const tipo =
-              doDiaItens.length > 0
-                ? tipoDia(doDiaItens.map((a) => a.deQuem))
-                : null
+            const reais = doDiaItens.filter((a) => !ehLembrete(a))
+            const corDia =
+              reais.length > 0
+                ? corFundoDia(tipoDia(reais.map((a) => a.deQuem)))
+                : doDiaItens.length > 0
+                  ? COR_FUNDO_LEMBRETE
+                  : null
             return (
               <button
                 key={iso}
                 type="button"
                 aria-label={`Dia ${n}${doDiaItens.length > 0 ? `, ${doDiaItens.length} compromisso(s)` : ''}`}
                 aria-pressed={iso === selecionado}
-                onClick={() => setSelecionado(iso)}
+                onClick={() => {
+                  setSelecionado(iso)
+                  document
+                    .getElementById(`dia-${iso}`)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }}
                 className={cn(
                   'flex aspect-square items-center justify-center rounded-xl text-xl font-semibold md:text-2xl',
-                  tipo ? corFundoDia(tipo) : 'text-foreground',
+                  corDia ?? 'text-foreground',
                   iso === hoje && 'ring-2 ring-foreground',
                   iso === selecionado &&
                     'outline-4 outline-offset-1 outline-primary',
@@ -249,18 +265,27 @@ function Agenda() {
             <span className={cn('size-5 rounded', corFundoDia('ambos'))} />
             Os dois
           </li>
+          <li className="flex items-center gap-2">
+            <span className={cn('size-5 rounded', COR_FUNDO_LEMBRETE)} />
+            Lembrete
+          </li>
         </ul>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{tituloDia}</h2>
-        {doDia.length === 0 ? (
-          <Vazio>Nada marcado neste dia.</Vazio>
+        <h2 className="text-xl font-semibold">
+          {MESES[mes]} de {ano}
+        </h2>
+        {doMes.length === 0 ? (
+          <Vazio>Nada marcado neste mês.</Vazio>
         ) : (
           <ul className="space-y-3">
-            {doDia.map((a) => (
+            {doMes.map((a) => (
               <li key={a.id}>
-                <CartaoAgenda item={a} />
+                <CartaoAgenda
+                  item={a}
+                  marcado={a.quando.slice(0, 10) === selecionado}
+                />
               </li>
             ))}
           </ul>
