@@ -198,7 +198,7 @@ export function diaSemanaCurto(quando: string): string {
     weekday: 'short',
   }).format(d)
   const n = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(curto)
-  return ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'][n] ?? ''
+  return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][n] ?? ''
 }
 
 /** "13:15" -> "13h15"; "14:00" -> "14h" */
