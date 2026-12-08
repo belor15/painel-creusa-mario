@@ -184,6 +184,30 @@ export const lerAgenda = async () => {
 
 export const listAgenda = () => lerAgenda()
 
+/** Lembrete (coluna Tipo = "Lembrete") não é compromisso de sair de casa. */
+export function ehLembrete(a: { tipo: string }): boolean {
+  return a.tipo.trim().toLowerCase().startsWith('lembrete')
+}
+
+/** "6ª", "sáb", "dom" a partir de "2026-12-18T..." */
+export function diaSemanaCurto(quando: string): string {
+  const d = new Date(quando)
+  if (Number.isNaN(d.getTime())) return ''
+  const curto = new Intl.DateTimeFormat('en-US', {
+    timeZone: FUSO,
+    weekday: 'short',
+  }).format(d)
+  const n = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(curto)
+  return ['dom', '2ª', '3ª', '4ª', '5ª', '6ª', 'sáb'][n] ?? ''
+}
+
+/** "13:15" -> "13h15"; "14:00" -> "14h" */
+export function horaCurta(hora: string): string {
+  const [h, m] = hora.split(':')
+  if (!h) return ''
+  return m && m !== '00' ? `${Number(h)}h${m}` : `${Number(h)}h`
+}
+
 // ---------- Pendências ----------
 
 const pendencias = { aba: ABA_pendencias, fields: {

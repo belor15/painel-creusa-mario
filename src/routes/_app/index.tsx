@@ -1,12 +1,10 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import {
   CalendarDaysIcon,
-  CarIcon,
   ClipboardCheckIcon,
   FileTextIcon,
   FlaskConicalIcon,
   ListTodoIcon,
-  MapPinIcon,
   MessagesSquareIcon,
   PhoneIcon,
   PillIcon,
@@ -21,6 +19,9 @@ import {
   listPendencias,
   listRelatorios,
   listRemedios,
+  diaSemanaCurto,
+  ehLembrete,
+  horaCurta,
 } from '#/lib/painel.ts'
 import { useUsuario } from '#/lib/auth.ts'
 import { combina } from '#/lib/pessoa.ts'
@@ -90,7 +91,7 @@ function Inicio() {
   const nome = user?.fullName.split(' ')[0] ?? ''
 
   const proximos = d.agenda.itens.filter(
-    (a) => !a.passado && combina(a.deQuem, pessoa),
+    (a) => !a.passado && !ehLembrete(a) && combina(a.deQuem, pessoa),
   )
   const proximo = proximos[0]
   const pend = d.pendencias.filter((x) => !x.teste && combina(x.deQuem, pessoa))
@@ -196,36 +197,26 @@ function Inicio() {
           <p className="text-sm font-semibold tracking-wide uppercase opacity-85">
             Próximo compromisso
           </p>
-          <div className="mt-3 flex items-start gap-4">
-            <div className="flex w-16 shrink-0 flex-col items-center rounded-2xl bg-white/20 py-2">
-              <span className="text-3xl leading-none font-bold">
+          <div className="mt-3 flex items-center gap-4 md:gap-5">
+            <div className="flex w-20 shrink-0 flex-col items-center rounded-2xl bg-white/20 px-1 py-2.5 md:w-24">
+              <span className="text-4xl leading-none font-bold">
                 {proximo.dia}
               </span>
-              <span className="text-sm font-medium uppercase">
+              <span className="text-base font-semibold uppercase">
                 {proximo.mes}
               </span>
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <p className="text-xl leading-snug font-semibold md:text-2xl">
-                {proximo.compromisso}
-              </p>
-              <p className="text-base opacity-95">
-                {proximo.deQuem} · {proximo.dataLonga}
-                {proximo.hora ? ` · ${proximo.hora}` : ''}
-              </p>
-              {proximo.sair ? (
-                <p className="flex items-center gap-2 text-base">
-                  <CarIcon className="size-4.5 shrink-0" />
-                  Sair de casa às {proximo.sair}
-                </p>
-              ) : null}
-              {proximo.local ? (
-                <p className="flex items-start gap-2 text-base">
-                  <MapPinIcon className="mt-1 size-4.5 shrink-0" />
-                  {proximo.local}
-                </p>
+              <span className="mt-1.5 w-full border-t border-white/40 pt-1.5 text-center text-lg leading-tight font-semibold">
+                {diaSemanaCurto(proximo.quando)}
+              </span>
+              {proximo.hora ? (
+                <span className="text-lg leading-tight font-semibold">
+                  {horaCurta(proximo.hora)}
+                </span>
               ) : null}
             </div>
+            <p className="min-w-0 text-xl leading-snug font-semibold md:text-2xl">
+              {proximo.compromisso}
+            </p>
           </div>
         </Link>
       ) : null}

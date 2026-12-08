@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { InfoIcon, ListTodoIcon } from 'lucide-react'
+import { BellIcon, InfoIcon, ListTodoIcon } from 'lucide-react'
 import { Button } from '#/components/ui/button.tsx'
 import {
   Dialog,
@@ -9,7 +9,14 @@ import {
   DialogTitle,
 } from '#/components/ui/dialog.tsx'
 import { toast } from 'sonner'
-import { SITUACOES, listPendencias, mudarSituacao } from '#/lib/painel.ts'
+import {
+  SITUACOES,
+  ehLembrete,
+  horaCurta,
+  listAgenda,
+  listPendencias,
+  mudarSituacao,
+} from '#/lib/painel.ts'
 import type { SituacaoId } from '#/lib/painel.ts'
 import { combina, corFaixa } from '#/lib/pessoa.ts'
 import { usePessoa } from '#/lib/use-pessoa.ts'
@@ -23,7 +30,10 @@ import {
 import { cn } from '#/lib/utils.ts'
 
 export const Route = createFileRoute('/_app/pendencias/')({
-  loader: () => listPendencias(),
+  loader: async () => {
+    const [itens, agenda] = await Promise.all([listPendencias(), listAgenda()])
+    return { itens, lembretes: agenda.itens.filter((a) => !a.passado && ehLembrete(a)) }
+  },
   component: Pendencias,
 })
 
@@ -226,8 +236,9 @@ function Pendencias() {
   const [aberto, setAberto] = useState<{ lista: string; bloco: string } | null>(
     null,
   )
-  const itens = Route.useLoaderData()
+  const { itens, lembretes: todosLembretes } = Route.useLoaderData()
   const pessoa = usePessoa()
+  const lembretes = todosLembretes.filter((a) => combina(a.deQuem, pessoa))
   const [verResolvidos, setVerResolvidos] = useState(false)
   const daPessoa = itens.filter((x) => combina(x.deQuem, pessoa))
   const faltam = daPessoa.filter((x) => x.situacao === 'Falta').length
@@ -284,6 +295,41 @@ function Pendencias() {
             : `Ver os ${resolvidos} resolvidos`}
         </button>
       </div>
+      {lembretes.length > 0 ? (
+        <section className="space-y-3">
+          <h2 className="border-b pb-2 text-2xl font-semibold">Lembretes</h2>
+          <ul className="space-y-3">
+            {lembretes.map((l) => (
+              <li
+                key={l.id}
+                className={cn(
+                  'flex items-start gap-3 rounded-2xl border border-l-4 bg-card p-4 shadow-xs',
+                  corFaixa(l.deQuem),
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex size-11 shrink-0 items-center justify-center rounded-xl',
+                    TONS.aviso,
+                  )}
+                >
+                  <BellIcon className="size-5" />
+                </span>
+                <div className="min-w-0 space-y-1">
+                  <p className="text-lg leading-snug font-semibold">
+                    {l.compromisso}
+                  </p>
+                  <p className="text-base text-muted-foreground">
+                    {l.dataLonga}
+                    {l.hora ? ` às ${horaCurta(l.hora)}` : ''}
+                  </p>
+                  {l.preparo ? <p className="text-base">{l.preparo}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {listas.length === 0 ? (
         <Vazio>Nada pendente aqui. Ótimo!</Vazio>
       ) : (
