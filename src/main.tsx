@@ -43,6 +43,11 @@ async function conferirVersao() {
   }
 }
 void conferirVersao()
+
+// Para o Android oferecer "Instalar app" (abre em tela cheia, como no iPhone).
+if ('serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('./sw.js').catch(() => {})
+}
 window.addEventListener('focus', () => void conferirVersao())
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') void conferirVersao()
