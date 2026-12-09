@@ -55,9 +55,9 @@ export function corFundoDia(t: TipoDia): string {
 
 export function corCartaoPessoa(t: TipoDia): string {
   if (t === 'creusa')
-    return 'bg-purple-50 border-purple-300 dark:bg-purple-950 dark:border-purple-800'
+    return 'bg-[oklch(0.955_0.035_305)] border-[oklch(0.8_0.08_305)] dark:bg-purple-950 dark:border-purple-800'
   if (t === 'mario')
-    return 'bg-amber-50 border-amber-300 dark:bg-amber-950 dark:border-amber-800'
+    return 'bg-[oklch(0.97_0.055_95)] border-[oklch(0.85_0.1_90)] dark:bg-amber-950 dark:border-amber-800'
   return 'bg-slate-100 border-slate-300 dark:bg-slate-900 dark:border-slate-700'
 }
 
