@@ -3,7 +3,6 @@ import { ExternalLinkIcon, MessagesSquareIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
-  listAgenda,
   listDuvidas,
   marcarDuvida,
   organizarDuvidas,
@@ -22,10 +21,7 @@ import {
 import { cn } from '#/lib/utils.ts'
 
 export const Route = createFileRoute('/_app/duvidas/')({
-  loader: async () => {
-    const [duvidas, agenda] = await Promise.all([listDuvidas(), listAgenda()])
-    return organizarDuvidas(duvidas, agenda.itens)
-  },
+  loader: async () => organizarDuvidas(await listDuvidas()),
   component: Duvidas,
 })
 
@@ -33,48 +29,54 @@ type Item = GrupoDuvidas['itens'][number]
 
 function Resolvido({ item }: { item: Item }) {
   const router = useRouter()
-  const [salvando, setSalvando] = useState<string | null>(null)
+  const [salvando, setSalvando] = useState(false)
+  const atual = item.resolvido === 'Sim' || item.resolvido === 'Não' ? item.resolvido : ''
 
-  async function marcar(resposta: 'Sim' | 'Não' | '') {
-    setSalvando(resposta || 'desfazer')
+  async function marcar(resposta: 'Sim' | 'Não') {
+    // Tocar de novo no que já está marcado desfaz a marcação.
+    const nova = atual === resposta ? '' : resposta
+    setSalvando(true)
     try {
-      await marcarDuvida({ data: { id: item.id, resposta } })
-      if (resposta === 'Sim') {
-        toast.success('Dúvida resolvida. Ela saiu da lista.', {
-          action: { label: 'Desfazer', onClick: () => void marcar('') },
-        })
-      } else if (resposta === 'Não') {
-        toast.success('Combinado. Ela vai para a próxima consulta.')
-      }
+      await marcarDuvida({ data: { id: item.id, resposta: nova } })
       await router.invalidate()
     } catch {
       toast.error('Não deu para salvar. Tente de novo.')
     } finally {
-      setSalvando(null)
+      setSalvando(false)
     }
   }
 
-  const nao = item.resolvido === 'Não'
+  const corSim =
+    atual === 'Sim'
+      ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+      : atual === 'Não'
+        ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+        : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
+  const corNao =
+    atual === 'Não'
+      ? 'bg-red-700 text-white hover:bg-red-800'
+      : atual === 'Sim'
+        ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+        : 'bg-red-100 text-red-900 hover:bg-red-200'
+
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1">
       <span className="text-base font-semibold">Resolvido?</span>
       <Button
         size="lg"
-        className="h-11 min-w-20 bg-emerald-600 px-4 text-base text-white hover:bg-emerald-700"
-        disabled={salvando !== null}
+        aria-pressed={atual === 'Sim'}
+        className={cn('h-11 min-w-20 px-4 text-base font-semibold', corSim)}
+        disabled={salvando}
         onClick={() => void marcar('Sim')}
       >
         Sim
       </Button>
       <Button
         size="lg"
-        variant={nao ? 'default' : 'outline'}
-        className={cn(
-          'h-11 min-w-20 px-4 text-base',
-          nao && 'bg-slate-700 text-white hover:bg-slate-800',
-        )}
-        disabled={salvando !== null}
-        onClick={() => void marcar(nao ? '' : 'Não')}
+        aria-pressed={atual === 'Não'}
+        className={cn('h-11 min-w-20 px-4 text-base font-semibold', corNao)}
+        disabled={salvando}
+        onClick={() => void marcar('Não')}
       >
         Não
       </Button>

@@ -391,6 +391,8 @@ const duvidas = { aba: ABA_duvidas, fields: {
     menores: 'Perguntas menores (uma por linha)',
     link: 'Link do documento',
     resolvido: 'Resolvido',
+    fora: 'Fora da lista',
+    veioDe: 'Veio de',
   } } as const
 
 export const lerDuvidas = async () => {
@@ -408,6 +410,8 @@ export const lerDuvidas = async () => {
         .filter((s) => s !== ''),
       link: texto(r.fields.link),
       resolvido: texto(r.fields.resolvido),
+      fora: texto(r.fields.fora).toLowerCase() === 'sim',
+      veioDe: texto(r.fields.veioDe),
     }))
     .filter((d) => d.pergunta !== '')
 }
@@ -415,16 +419,13 @@ export const lerDuvidas = async () => {
 export const listDuvidas = () => lerDuvidas()
 
 type Duvida = Awaited<ReturnType<typeof lerDuvidas>>[number]
-type Compromisso = Awaited<ReturnType<typeof lerAgenda>>['itens'][number]
 
 export type GrupoDuvidas = {
   chave: string
   nome: string
   link: string
   deQuem: string
-  /** Dúvidas que vieram de uma consulta que já passou. */
-  passadas: boolean
-  itens: Array<Duvida & { veioDe: string }>
+  itens: Array<Duvida>
 }
 
 function dataDaConsulta(nome: string): string {
@@ -433,66 +434,29 @@ function dataDaConsulta(nome: string): string {
 }
 
 /**
- * Regras das dúvidas:
- * - "Sim" (resolvido): some da tela.
- * - Consulta ainda não passou (até o fim do dia dela): aparece nela.
- * - Consulta passou: some, a não ser que esteja marcada "Não". Essas vão
- *   para a próxima consulta marcada da mesma pessoa.
+ * As dúvidas ficam na tela até a limpeza (todo dia às 2h, ou quando a
+ * Fernanda pede). A limpeza, feita no Apps Script, tira as marcadas "Sim"
+ * (coluna "Fora da lista") e passa as outras para a próxima consulta.
  */
-export function organizarDuvidas(
-  duvidas: Array<Duvida>,
-  agenda: Array<Compromisso>,
-): Array<GrupoDuvidas> {
-  const hoje = diaISO(new Date())
+export function organizarDuvidas(duvidas: Array<Duvida>): Array<GrupoDuvidas> {
   const grupos: Array<GrupoDuvidas> = []
-  function grupo(chave: string, nome: string, link: string, deQuem: string, passadas: boolean) {
-    let g = grupos.find((x) => x.chave === chave)
+  const hoje = diaISO(new Date())
+  for (const d of duvidas) {
+    if (d.fora) continue
+    // Consulta que já passou e ainda não foi limpa: esconde até a limpeza das 2h.
+    const dia = dataDaConsulta(d.consulta)
+    if (dia && dia < hoje) continue
+    let g = grupos.find((x) => x.chave === d.consulta)
     if (!g) {
-      g = { chave, nome, link, deQuem, passadas, itens: [] }
+      g = { chave: d.consulta, nome: d.consulta, link: d.link, deQuem: d.deQuem, itens: [] }
       grupos.push(g)
     }
-    return g
+    if (!g.link && d.link) g.link = d.link
+    g.itens.push(d)
   }
-  const carregar: Array<Duvida & { dia: string }> = []
-  for (const d of duvidas) {
-    if (d.resolvido.toLowerCase() === 'sim') continue
-    const dia = dataDaConsulta(d.consulta)
-    if (!dia || dia >= hoje) {
-      grupo(d.consulta, d.consulta, d.link, d.deQuem, false).itens.push({ ...d, veioDe: '' })
-    } else if (d.resolvido === 'Não') {
-      carregar.push({ ...d, dia })
-    }
-  }
-  for (const d of carregar) {
-    const veioDe = `Ficou da consulta de ${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}`
-    const mesmaPessoa = (outro: string) =>
-      d.deQuem === '' || outro.includes(d.deQuem) || d.deQuem.includes(outro)
-    const proxima = agenda.find(
-      (a) =>
-        !a.passado &&
-        !ehLembrete(a) &&
-        a.tipo.toLowerCase().startsWith('consulta') &&
-        a.quando.slice(0, 10) >= hoje &&
-        mesmaPessoa(a.deQuem),
-    )
-    if (!proxima) {
-      grupo(`prox-${d.deQuem}`, 'Para a próxima consulta (ainda sem data)', '', d.deQuem, true).itens.push({ ...d, veioDe })
-      continue
-    }
-    const diaProx = proxima.quando.slice(0, 10)
-    const ja = grupos.find(
-      (g) => !g.passadas && dataDaConsulta(g.nome) === diaProx && mesmaPessoa(g.deQuem),
-    )
-    if (ja) {
-      ja.itens.push({ ...d, veioDe })
-    } else {
-      const nome = `Próxima consulta: ${proxima.compromisso}, ${diaProx.slice(8, 10)}/${diaProx.slice(5, 7)}/${diaProx.slice(0, 4)}`
-      grupo(`prox-${proxima.id}`, nome, '', d.deQuem, true).itens.push({ ...d, veioDe })
-    }
-  }
-  return grupos
-    .filter((g) => g.itens.length > 0)
-    .sort((a, b) => (dataDaConsulta(a.nome) || '9999').localeCompare(dataDaConsulta(b.nome) || '9999'))
+  return grupos.sort((a, b) =>
+    (dataDaConsulta(a.nome) || '9999').localeCompare(dataDaConsulta(b.nome) || '9999'),
+  )
 }
 
 export async function marcarDuvida({
