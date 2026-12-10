@@ -2,12 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ClockIcon, PillIcon } from 'lucide-react'
 import { useState } from 'react'
 import { listRemedios } from '#/lib/painel.ts'
-import {
-  combina,
-  corBotaoPessoa,
-  corCartaoPessoa,
-  tipoDeQuem,
-} from '#/lib/pessoa.ts'
+import { combina, corBotaoPessoa, corCartaoDestaque } from '#/lib/pessoa.ts'
 import { usePessoa } from '#/lib/use-pessoa.ts'
 import { CORES, Titulo, Vazio } from '#/components/painel.tsx'
 import { cn } from '#/lib/utils.ts'
@@ -28,18 +23,6 @@ function lerModo(): Modo {
   } catch {
     return 'remedio'
   }
-}
-
-/** Cor só na visão "Todos" (lilás Creusa, amarelo Mário); vendo uma pessoa só, cartão branco. */
-function corCartao(deQuem: string, pessoa: string) {
-  if (pessoa !== 'todos')
-    return 'bg-white border-black/10 dark:bg-card dark:border-border'
-  const t = tipoDeQuem(deQuem)
-  if (t === 'creusa')
-    return 'bg-[oklch(0.91_0.06_305)] border-[oklch(0.76_0.1_305)] dark:bg-purple-950 dark:border-purple-800'
-  if (t === 'mario')
-    return 'bg-[oklch(0.92_0.1_92)] border-[oklch(0.78_0.13_88)] dark:bg-amber-950 dark:border-amber-800'
-  return corCartaoPessoa(t)
 }
 
 const nomeComDose = (r: Remedio) => (r.dose ? `${r.remedio} ${r.dose}` : r.remedio)
@@ -137,7 +120,7 @@ function PorRemedio({ itens }: { itens: Remedio[] }) {
             key={r.id}
             className={cn(
               'rounded-2xl border p-4 shadow-xs md:p-5',
-              corCartao(r.deQuem, pessoa),
+              corCartaoDestaque(r.deQuem, pessoa),
             )}
           >
             <h3 className="text-xl font-semibold leading-snug">{r.remedio}</h3>
@@ -204,7 +187,7 @@ function PorHorario({ itens }: { itens: Remedio[] }) {
           key={h.rotulo}
           className={cn(
             'rounded-2xl border p-4 shadow-xs md:p-5',
-            corCartao(h.doses[0]?.r.deQuem ?? '', pessoa),
+            corCartaoDestaque(h.doses[0]?.r.deQuem ?? '', pessoa),
           )}
         >
           <h3 className="flex items-center gap-2 text-xl font-semibold">

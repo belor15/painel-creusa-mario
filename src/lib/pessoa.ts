@@ -72,3 +72,18 @@ export const COR_FUNDO_LEMBRETE =
   'bg-red-200 text-red-950 dark:bg-red-900 dark:text-red-50'
 export const COR_CARTAO_LEMBRETE =
   'bg-red-50 border-red-300 dark:bg-red-950 dark:border-red-800'
+
+/**
+ * Cartões de Remédios e Checklist: cor da pessoa só na visão "Todos"
+ * (um tom mais forte que o fundo); vendo uma pessoa só, cartão branco.
+ */
+export function corCartaoDestaque(deQuem: string, pessoa: Pessoa): string {
+  if (pessoa !== 'todos')
+    return 'bg-white border-black/10 dark:bg-card dark:border-border'
+  const t = tipoDeQuem(deQuem)
+  if (t === 'creusa')
+    return 'bg-[oklch(0.91_0.06_305)] border-[oklch(0.76_0.1_305)] dark:bg-purple-950 dark:border-purple-800'
+  if (t === 'mario')
+    return 'bg-[oklch(0.92_0.1_92)] border-[oklch(0.78_0.13_88)] dark:bg-amber-950 dark:border-amber-800'
+  return corCartaoPessoa(t)
+}
