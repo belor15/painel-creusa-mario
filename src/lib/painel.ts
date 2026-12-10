@@ -537,8 +537,7 @@ const checklists = { aba: ABA_checklists, fields: {
     feito: 'Feito',
   } } as const
 
-export const lerChecklists = async (email: string | undefined) => {
-    const verTestes = podeVerTestes(email)
+export const lerChecklists = async (_email?: string) => {
     const res = await listar(checklists)
     const hoje = diaISO(new Date())
     return res.records
@@ -563,7 +562,7 @@ export const lerChecklists = async (email: string | undefined) => {
       .filter(
         (c) =>
           c.item !== '' &&
-          (c.teste ? verTestes : c.dataISO === '' || c.dataISO >= hoje),
+          !c.teste && (c.dataISO === '' || c.dataISO >= hoje),
       )
       .sort(
         (a, b) =>

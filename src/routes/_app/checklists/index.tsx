@@ -100,12 +100,22 @@ function Checklists() {
   const router = useRouter();
   const [otimista, setOtimista] = useState<Record<string, boolean>>({});
   const feito = (it: Item) => otimista[it.id] ?? it.feito;
-  const listas = agrupar(itens.filter((x) => combina(x.deQuem, pessoa)));
+  // O básico é um cartão só (cinza); dentro dele se escolhe Creusa ou Mário.
+  const basicos = agrupar(itens.filter((x) => x.dataISO === "" && !x.teste));
+  const listas = agrupar(
+    itens.filter((x) => x.dataISO !== "" && combina(x.deQuem, pessoa)),
+  );
   const { lista: aberta } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const abrir = (chave?: string) =>
     void navigate({ search: (s) => ({ ...s, lista: chave }) });
-  const atual = listas.find((l) => l.chave === aberta);
+  const [quem, setQuem] = useState<"Creusa" | "Mário">(
+    pessoa === "mario" ? "Mário" : "Creusa",
+  );
+  const noBasico = aberta === "basico";
+  const atual = noBasico
+    ? basicos.find((l) => l.deQuem === quem)
+    : listas.find((l) => l.chave === aberta);
 
   async function alternar(it: Item) {
     const novo = !feito(it);
@@ -150,10 +160,29 @@ function Checklists() {
         }
         cor={CORES.checklists}
       />
-      {listas.length === 0 ? (
+      {listas.length === 0 && basicos.length === 0 ? (
         <Vazio>Nenhuma lista por enquanto.</Vazio>
       ) : !atual ? (
         <ul className="grid gap-4 md:grid-cols-2">
+          {basicos.length ? (
+            <li>
+              <button
+                type="button"
+                onClick={() => abrir("basico")}
+                className="flex h-full w-full items-center gap-3 rounded-2xl border border-neutral-300 bg-neutral-200 p-4 text-left text-neutral-900 shadow-xs transition hover:brightness-[0.98] md:p-5 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <h2 className="text-xl leading-snug font-semibold">
+                    Checklist básico para qualquer saída
+                  </h2>
+                  <p className="text-neutral-700 dark:text-neutral-300">
+                    Creusa e Mário
+                  </p>
+                </div>
+                <ChevronRightIcon className="size-6 shrink-0 text-neutral-600" />
+              </button>
+            </li>
+          ) : null}
           {listas.map((l) => {
             const todos = l.partes.flatMap((p) => p.itens);
             const prontos = todos.filter((it) => feito(it)).length;
@@ -204,6 +233,34 @@ function Checklists() {
                 <ArrowLeftIcon />
                 Todas as listas
               </Button>
+              {noBasico ? (
+                <div
+                  role="tablist"
+                  className="grid grid-cols-2 gap-2 rounded-2xl bg-muted p-1.5"
+                >
+                  {(["Creusa", "Mário"] as const)
+                    .filter((n) => basicos.some((b) => b.deQuem === n))
+                    .map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        role="tab"
+                        aria-selected={quem === n}
+                        onClick={() => setQuem(n)}
+                        className={cn(
+                          "h-12 rounded-xl text-lg font-medium transition-colors",
+                          quem === n
+                            ? n === "Creusa"
+                              ? "bg-[oklch(0.5_0.15_305)] font-semibold text-white shadow-sm"
+                              : "bg-[oklch(0.82_0.16_85)] font-semibold text-[oklch(0.25_0.05_70)] shadow-sm"
+                            : "text-muted-foreground hover:bg-background/60",
+                        )}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                </div>
+              ) : null}
               <section
                 className={cn(
                   "rounded-2xl border border-l-4 bg-card p-4 shadow-xs md:p-6",
