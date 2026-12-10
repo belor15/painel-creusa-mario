@@ -313,40 +313,54 @@ const remedios = { aba: ABA_remedios, fields: {
     codigo: 'ID',
     remedio: 'Remédio',
     deQuem: 'De quem é',
-    situacao: 'Situação',
-    destaque: 'Destaque',
-    receitadoPor: 'Receitado por',
-    ondeRetirar: 'Onde retirar',
-    validade: 'Validade da receita',
-    laudo: 'Laudo do remédio (LME)',
-    renovacao: 'Renovação',
-    levar: 'Levar',
-    quemFaz: 'Quem faz a receita',
-    link: 'Link',
+    dose: 'Dose',
+    quantidade: 'Quantidade',
+    horarios: 'Horários',
+    observacao: 'Observação',
   } } as const
+
+export type Horario = { rotulo: string; ordem: number; quantidade: string }
+
+/** Posição do horário no dia, para ordenar (6h antes de 7h, "depois do almoço" ~12h30, "ao deitar" ~22h). */
+export const ordemHorario = (rotulo: string) => {
+  const t = rotulo.toLowerCase()
+  const m = t.match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/)
+  if (m && !/por volta/.test(t)) return Number(m[1]) + Number(m[2] ?? 0) / 60
+  if (t.includes('almo')) return 12.5
+  if (t.includes('jantar')) return 19.5
+  if (t.includes('deitar') || t.includes('dormir')) return 22.5
+  if (m) return Number(m[1]) + 0.5
+  if (t.includes('acordar')) return 6
+  return 99
+}
 
 export const lerRemedios = async () => {
   const res = await listar(remedios)
   return res.records
-    .map((r) => ({
-      id: r.id,
-      codigo: texto(r.fields.codigo),
-      remedio: texto(r.fields.remedio),
-      deQuem: texto(r.fields.deQuem),
-      situacao: texto(r.fields.situacao),
-      destaque: texto(r.fields.destaque),
-      detalhes: [
-        { rotulo: 'Receitado por', valor: texto(r.fields.receitadoPor) },
-        { rotulo: 'Onde retirar', valor: texto(r.fields.ondeRetirar) },
-        { rotulo: 'Validade da receita', valor: texto(r.fields.validade) },
-        { rotulo: 'Laudo do remédio (LME)', valor: texto(r.fields.laudo) },
-        { rotulo: 'Renovação', valor: texto(r.fields.renovacao) },
-        { rotulo: 'O que levar', valor: texto(r.fields.levar) },
-        { rotulo: 'Quem faz a receita', valor: texto(r.fields.quemFaz) },
-      ].filter((d) => d.valor !== ''),
-      link: texto(r.fields.link),
-    }))
-    .filter((m) => m.remedio !== '')
+    .map((r) => {
+      const quantidade = texto(r.fields.quantidade)
+      const horarios: Horario[] = texto(r.fields.horarios)
+        .split(/;|\n/)
+        .map((h) => h.trim())
+        .filter(Boolean)
+        .map((h) => {
+          const [rot = '', qtd] = h.split('=').map((x) => x.trim())
+          const rotulo = rot.charAt(0).toUpperCase() + rot.slice(1)
+          return { rotulo, ordem: ordemHorario(rotulo), quantidade: qtd || quantidade }
+        })
+        .sort((x, y) => x.ordem - y.ordem)
+      return {
+        id: r.id,
+        codigo: texto(r.fields.codigo),
+        remedio: texto(r.fields.remedio),
+        deQuem: texto(r.fields.deQuem),
+        dose: texto(r.fields.dose),
+        quantidade,
+        horarios,
+        observacao: texto(r.fields.observacao),
+      }
+    })
+    .filter((m) => m.remedio !== '' && (m.horarios.length > 0 || m.observacao !== ''))
     .sort((a, b) => numeroDoId(a.codigo) - numeroDoId(b.codigo))
 }
 

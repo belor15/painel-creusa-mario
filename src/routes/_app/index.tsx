@@ -103,7 +103,6 @@ function Inicio() {
     (x) => combina(x.deQuem, pessoa) && x.situacao !== 'Resultado disponível',
   ).length
   const rem = d.remedios.filter((x) => combina(x.deQuem, pessoa))
-  const atencao = rem.filter((x) => x.destaque === 'Atenção').length
   const rel = d.relatorios.filter((x) => combina(x.deQuem, pessoa)).length
   const duv = d.duvidas.filter((x) => combina(x.deQuem, pessoa)).length
   const listas = new Set(
@@ -141,9 +140,7 @@ function Inicio() {
     {
       to: '/remedios',
       titulo: 'Remédios',
-      resumo: atencao
-        ? qtd(atencao, 'pede atenção', 'pedem atenção')
-        : qtd(rem.length, 'remédio', 'remédios'),
+      resumo: qtd(rem.length, 'remédio', 'remédios'),
       icon: PillIcon,
       cor: CORES.remedios,
     },
