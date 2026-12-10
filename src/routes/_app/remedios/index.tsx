@@ -30,8 +30,10 @@ function lerModo(): Modo {
   }
 }
 
-/** Cartão um tom mais escuro que o fundo da pessoa, para destacar. */
-function corCartao(deQuem: string) {
+/** Cor só na visão "Todos" (lilás Creusa, amarelo Mário); vendo uma pessoa só, cartão branco. */
+function corCartao(deQuem: string, pessoa: string) {
+  if (pessoa !== 'todos')
+    return 'bg-white border-black/10 dark:bg-card dark:border-border'
   const t = tipoDeQuem(deQuem)
   if (t === 'creusa')
     return 'bg-[oklch(0.91_0.06_305)] border-[oklch(0.76_0.1_305)] dark:bg-purple-950 dark:border-purple-800'
@@ -124,6 +126,7 @@ function Remedios() {
 }
 
 function PorRemedio({ itens }: { itens: Remedio[] }) {
+  const pessoa = usePessoa()
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {itens.map((r) => {
@@ -134,7 +137,7 @@ function PorRemedio({ itens }: { itens: Remedio[] }) {
             key={r.id}
             className={cn(
               'rounded-2xl border p-4 shadow-xs md:p-5',
-              corCartao(r.deQuem),
+              corCartao(r.deQuem, pessoa),
             )}
           >
             <h3 className="text-xl font-semibold leading-snug">{r.remedio}</h3>
@@ -176,6 +179,7 @@ function PorRemedio({ itens }: { itens: Remedio[] }) {
 }
 
 function PorHorario({ itens }: { itens: Remedio[] }) {
+  const pessoa = usePessoa()
   const mapa = new Map<
     string,
     { rotulo: string; ordem: number; doses: { r: Remedio; quantidade: string }[] }
@@ -200,7 +204,7 @@ function PorHorario({ itens }: { itens: Remedio[] }) {
           key={h.rotulo}
           className={cn(
             'rounded-2xl border p-4 shadow-xs md:p-5',
-            corCartao(h.doses[0]?.r.deQuem ?? ''),
+            corCartao(h.doses[0]?.r.deQuem ?? '', pessoa),
           )}
         >
           <h3 className="flex items-center gap-2 text-xl font-semibold">
