@@ -30,6 +30,16 @@ function lerModo(): Modo {
   }
 }
 
+/** Cartão um tom mais escuro que o fundo da pessoa, para destacar. */
+function corCartao(deQuem: string) {
+  const t = tipoDeQuem(deQuem)
+  if (t === 'creusa')
+    return 'bg-[oklch(0.91_0.06_305)] border-[oklch(0.76_0.1_305)] dark:bg-purple-950 dark:border-purple-800'
+  if (t === 'mario')
+    return 'bg-[oklch(0.92_0.1_92)] border-[oklch(0.78_0.13_88)] dark:bg-amber-950 dark:border-amber-800'
+  return corCartaoPessoa(t)
+}
+
 const nomeComDose = (r: Remedio) => (r.dose ? `${r.remedio} ${r.dose}` : r.remedio)
 
 function Remedios() {
@@ -124,7 +134,7 @@ function PorRemedio({ itens }: { itens: Remedio[] }) {
             key={r.id}
             className={cn(
               'rounded-2xl border p-4 shadow-xs md:p-5',
-              corCartaoPessoa(tipoDeQuem(r.deQuem)),
+              corCartao(r.deQuem),
             )}
           >
             <h3 className="text-xl font-semibold leading-snug">{r.remedio}</h3>
@@ -190,7 +200,7 @@ function PorHorario({ itens }: { itens: Remedio[] }) {
           key={h.rotulo}
           className={cn(
             'rounded-2xl border p-4 shadow-xs md:p-5',
-            corCartaoPessoa(tipoDeQuem(h.doses[0]?.r.deQuem ?? '')),
+            corCartao(h.doses[0]?.r.deQuem ?? ''),
           )}
         >
           <h3 className="flex items-center gap-2 text-xl font-semibold">
