@@ -60,7 +60,7 @@ export default function AppSidebar() {
   const closeMobileDrawer = () => setOpenMobile(false)
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="offcanvas">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
