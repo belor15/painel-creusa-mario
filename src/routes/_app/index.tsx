@@ -85,6 +85,13 @@ type Cartao = {
   cor: string
 }
 
+/** Próximo compromisso na cor forte da pessoa (igual aos botões Creusa/Mário). */
+function corProximo(deQuem: string): string {
+  if (deQuem === 'Creusa') return 'bg-[oklch(0.5_0.15_305)] text-white'
+  if (deQuem === 'Mário') return 'bg-[oklch(0.82_0.16_85)] text-[oklch(0.3_0.06_70)]'
+  return 'bg-primary text-primary-foreground'
+}
+
 function qtd(n: number, um: string, varios: string): string {
   return `${n} ${n === 1 ? um : varios}`
 }
@@ -227,20 +234,23 @@ function Inicio() {
         <Link
           to="/agenda"
           search={true}
-          className="block rounded-3xl bg-primary p-5 text-primary-foreground shadow-sm transition hover:opacity-95 md:p-7"
+          className={cn(
+            'block rounded-3xl p-5 shadow-sm transition hover:opacity-95 md:p-7',
+            corProximo(proximo.deQuem),
+          )}
         >
           <p className="text-sm font-semibold tracking-wide uppercase opacity-85">
             Próximo compromisso
           </p>
           <div className="mt-3 flex items-center gap-4 md:gap-5">
-            <div className="flex w-20 shrink-0 flex-col items-center rounded-2xl bg-white/20 px-1 py-2.5 md:w-24">
+            <div className="flex w-20 shrink-0 flex-col items-center rounded-2xl bg-white/25 px-1 py-2.5 md:w-24">
               <span className="text-4xl leading-none font-bold">
                 {proximo.dia}
               </span>
               <span className="text-base font-semibold uppercase">
                 {proximo.mes}
               </span>
-              <span className="mt-1.5 w-full border-t border-white/40 pt-1.5 text-center text-lg leading-tight font-semibold">
+              <span className="mt-1.5 w-full border-t border-current/30 pt-1.5 text-center text-lg leading-tight font-semibold">
                 {diaSemanaCurto(proximo.quando)}
               </span>
               {proximo.hora ? (
