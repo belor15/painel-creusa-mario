@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLinkIcon, FileTextIcon } from "lucide-react";
 import { listRelatorios } from "#/lib/painel.ts";
-import { combina, corFaixa } from "#/lib/pessoa.ts";
+import { combina } from "#/lib/pessoa.ts";
+import { corForte } from "#/components/compromisso.tsx";
 import { usePessoa } from "#/lib/use-pessoa.ts";
 import { Button } from "#/components/ui/button.tsx";
 import { CORES, PessoaBadge, Titulo, Vazio } from "#/components/painel.tsx";
@@ -49,8 +50,8 @@ function Relatorios() {
             <li
               key={r.id}
               className={cn(
-                "flex flex-col gap-2 rounded-2xl border border-l-4 bg-card p-4 shadow-xs md:p-5",
-                corFaixa(r.deQuem),
+                "flex flex-col gap-2 rounded-3xl p-4 shadow-xs md:p-5",
+                corForte(r.deQuem),
               )}
             >
               <div className="min-w-0 space-y-1">
@@ -58,10 +59,10 @@ function Relatorios() {
                 <TituloRelatorio texto={r.relatorio} />
               </div>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-muted-foreground">{r.dataTexto}</p>
+                <p className="font-medium opacity-90">{r.dataTexto}</p>
                 {r.link ? (
                   <Button
-                    className="h-10 shrink-0 px-4 text-base"
+                    className="h-10 shrink-0 bg-white px-4 text-base text-slate-900 hover:bg-white/90"
                     render={
                       <a href={r.link} target="_blank" rel="noreferrer" />
                     }
