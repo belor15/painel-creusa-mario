@@ -172,17 +172,17 @@ function Checklists() {
               <button
                 type="button"
                 onClick={() => abrir("basico")}
-                className="flex h-full w-full items-center gap-3 rounded-2xl border border-neutral-300 bg-neutral-200 p-4 text-left text-neutral-900 shadow-xs transition hover:brightness-[0.98] md:p-5 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50"
+                className="flex h-full w-full items-center gap-3 rounded-3xl bg-primary p-4 text-left text-primary-foreground shadow-xs transition hover:brightness-[0.97] md:p-5"
               >
                 <div className="min-w-0 flex-1 space-y-1">
-                  <h2 className="text-xl leading-snug font-semibold">
-                    Checklist básico para qualquer saída
+                  <h2 className="text-lg leading-snug font-bold tracking-wide uppercase md:text-xl">
+                    Checklist básico
                   </h2>
-                  <p className="text-neutral-700 dark:text-neutral-300">
-                    Creusa e Mário
+                  <p className="text-base font-medium opacity-90 md:text-lg">
+                    Checklist para qualquer saída
                   </p>
                 </div>
-                <ChevronRightIcon className="size-6 shrink-0 text-neutral-600" />
+                <ChevronRightIcon className="size-5 shrink-0 opacity-80 md:size-6" />
               </button>
             </li>
           ) : null}
