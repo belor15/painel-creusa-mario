@@ -1,101 +1,121 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   ArrowLeftIcon,
   CalendarCheckIcon,
+  ChevronRightIcon,
   ExternalLinkIcon,
   FileCheckIcon,
   FlaskConicalIcon,
   HourglassIcon,
-} from 'lucide-react'
-import { listExames } from '#/lib/painel.ts'
-import { combina, corFaixa } from '#/lib/pessoa.ts'
-import { usePessoa } from '#/lib/use-pessoa.ts'
-import { Button } from '#/components/ui/button.tsx'
-import { CORES, Etiqueta, PessoaBadge, Titulo } from '#/components/painel.tsx'
-import { cn } from '#/lib/utils.ts'
+} from "lucide-react";
+import { listExames } from "#/lib/painel.ts";
+import { combina, corFaixa } from "#/lib/pessoa.ts";
+import { usePessoa } from "#/lib/use-pessoa.ts";
+import { Button } from "#/components/ui/button.tsx";
+import { CORES, Etiqueta, PessoaBadge, Titulo } from "#/components/painel.tsx";
+import { cn } from "#/lib/utils.ts";
 
-export const Route = createFileRoute('/_app/exames/')({
+export const Route = createFileRoute("/_app/exames/")({
   loader: () => listExames(),
   component: Exames,
-})
+});
 
-type Item = Awaited<ReturnType<typeof listExames>>[number]
+type Item = Awaited<ReturnType<typeof listExames>>[number];
 
 const COR_SITUACAO: Record<string, string> = {
-  Marcado: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-100',
-  'Aguardando resultado':
-    'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100',
-  'Resultado disponível':
-    'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100',
-}
+  Marcado: "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-100",
+  "Aguardando resultado":
+    "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
+  "Resultado disponível":
+    "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
+};
 
 const GRUPOS = [
   {
-    id: 'agendados',
-    nome: 'Exames agendados',
-    situacao: 'Marcado',
+    id: "agendados",
+    nome: "Exames agendados",
+    situacao: "Marcado",
     icon: CalendarCheckIcon,
     crescente: true,
   },
   {
-    id: 'resultado',
-    nome: 'Exames com resultado',
-    situacao: 'Resultado disponível',
+    id: "resultado",
+    nome: "Exames com resultado",
+    situacao: "Resultado disponível",
     icon: FileCheckIcon,
     crescente: false,
   },
   {
-    id: 'aguardando',
-    nome: 'Aguardando resultado',
-    situacao: 'Aguardando resultado',
+    id: "aguardando",
+    nome: "Aguardando resultado",
+    situacao: "Aguardando resultado",
     icon: HourglassIcon,
     crescente: false,
   },
-]
+];
+
+/** "Raio-X do tórax (Barra D'Or) – sem pneumonia": nome do exame em negrito, o achado embaixo. */
+function TituloExame({ texto }: { texto: string }) {
+  const i = texto.indexOf(" – ");
+  const nome = i >= 0 ? texto.slice(0, i) : texto;
+  const achado = i >= 0 ? texto.slice(i + 3) : "";
+  const m = nome.match(/^(.*?)\s*(\([^)]*\))$/);
+  return (
+    <div className="mt-2">
+      <h3 className="text-lg leading-snug font-bold">
+        {m ? m[1] : nome}
+        {m ? (
+          <span className="font-medium text-muted-foreground"> {m[2]}</span>
+        ) : null}
+      </h3>
+      {achado ? <p className="text-base leading-snug">{achado}</p> : null}
+    </div>
+  );
+}
 
 function CartaoExame({ item }: { item: Item }) {
-  const pronto = item.situacao === 'Resultado disponível'
+  const pronto = item.situacao === "Resultado disponível";
   return (
     <li
       className={cn(
-        'rounded-2xl border border-l-4 bg-card p-4 shadow-xs md:p-5',
+        "rounded-2xl border border-l-4 bg-card p-4 shadow-xs md:p-5",
         corFaixa(item.deQuem),
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
         <PessoaBadge deQuem={item.deQuem} />
-        <Etiqueta className={COR_SITUACAO[item.situacao] ?? 'bg-muted'}>
+        <Etiqueta className={COR_SITUACAO[item.situacao] ?? "bg-muted"}>
           {item.situacao}
         </Etiqueta>
       </div>
-      <h3 className="mt-2 text-lg leading-snug font-semibold">{item.exame}</h3>
+      <TituloExame texto={item.exame} />
       {item.dataTexto ? (
         <p className="text-muted-foreground">
-          {item.situacao === 'Marcado' ? 'Marcado para' : 'Feito em'}{' '}
+          {item.situacao === "Marcado" ? "Marcado para" : "Feito em"}{" "}
           {item.dataTexto}
         </p>
       ) : null}
       {item.link ? (
         <Button
-          variant={pronto ? 'default' : 'outline'}
+          variant={pronto ? "default" : "outline"}
           size="lg"
           className="mt-3 h-11 px-4 text-base"
           render={<a href={item.link} target="_blank" rel="noreferrer" />}
         >
           <ExternalLinkIcon />
-          {pronto ? 'Ver o resultado' : 'Ver o pedido'}
+          {pronto ? "Ver o resultado" : "Ver o pedido"}
         </Button>
       ) : null}
     </li>
-  )
+  );
 }
 
 function Exames() {
-  const itens = Route.useLoaderData()
-  const pessoa = usePessoa()
-  const [grupoId, setGrupoId] = useState<string | null>(null)
-  const lista = itens.filter((x) => combina(x.deQuem, pessoa))
+  const itens = Route.useLoaderData();
+  const pessoa = usePessoa();
+  const [grupoId, setGrupoId] = useState<string | null>(null);
+  const lista = itens.filter((x) => combina(x.deQuem, pessoa));
   const grupos = GRUPOS.map((g) => ({
     ...g,
     itens: lista
@@ -105,8 +125,8 @@ function Exames() {
           ? a.dataISO.localeCompare(b.dataISO)
           : b.dataISO.localeCompare(a.dataISO),
       ),
-  }))
-  const grupo = grupos.find((g) => g.id === grupoId && g.itens.length > 0)
+  }));
+  const grupo = grupos.find((g) => g.id === grupoId && g.itens.length > 0);
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
@@ -135,10 +155,10 @@ function Exames() {
           </ul>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-3">
           {grupos.map((g) => {
-            const vazio = g.itens.length === 0
-            const Icone = g.icon
+            const vazio = g.itens.length === 0;
+            const Icone = g.icon;
             return (
               <button
                 key={g.id}
@@ -146,33 +166,38 @@ function Exames() {
                 disabled={vazio}
                 onClick={() => setGrupoId(g.id)}
                 className={cn(
-                  'flex flex-col items-start gap-3 rounded-2xl border bg-card p-6 text-left shadow-xs transition',
-                  vazio ? 'opacity-70' : 'hover:bg-muted',
+                  "flex items-center gap-4 rounded-2xl border bg-card p-4 text-left shadow-xs transition md:p-5",
+                  vazio ? "opacity-70" : "hover:bg-muted",
                 )}
               >
                 <span
                   className={cn(
-                    'flex size-14 items-center justify-center rounded-full',
+                    "flex size-14 shrink-0 items-center justify-center rounded-full",
                     COR_SITUACAO[g.situacao],
                   )}
                 >
                   <Icone className="size-7" />
                 </span>
-                <span className="text-xl leading-snug font-semibold">
-                  {g.nome}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-xl leading-snug font-semibold">
+                    {g.nome}
+                  </span>
+                  <span className="text-lg text-muted-foreground">
+                    {vazio
+                      ? "Nenhum por enquanto"
+                      : g.itens.length === 1
+                        ? "1 exame"
+                        : `${g.itens.length} exames`}
+                  </span>
                 </span>
-                <span className="text-lg text-muted-foreground">
-                  {vazio
-                    ? 'Nenhum por enquanto'
-                    : g.itens.length === 1
-                      ? '1 exame'
-                      : `${g.itens.length} exames`}
-                </span>
+                {vazio ? null : (
+                  <ChevronRightIcon className="size-6 shrink-0 text-muted-foreground" />
+                )}
               </button>
-            )
+            );
           })}
         </div>
       )}
     </div>
-  )
+  );
 }
