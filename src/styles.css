@@ -341,5 +341,6 @@ html.dark[data-pessoa='mario'] {
   --pessoa-texto: oklch(0.3 0.06 70);
 }
 body {
+  overscroll-behavior-y: contain;
   transition: background-color 0.3s;
 }

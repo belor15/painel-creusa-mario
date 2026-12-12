@@ -4,6 +4,7 @@ import { HomeIcon } from 'lucide-react'
 import { SemAcesso, chamar } from '#/lib/api.ts'
 import { guardarUsuario, lerChave } from '#/lib/auth.ts'
 import AppSidebar from '#/components/AppSidebar.tsx'
+import PuxarParaAtualizar from '#/components/PuxarParaAtualizar.tsx'
 import {
   NavigationProgress,
   PageOutlet,
@@ -100,6 +101,7 @@ function AppLayout() {
   return (
     <SidebarProvider>
       <NavigationProgress />
+      <PuxarParaAtualizar />
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-1 border-b bg-background/95 px-2 backdrop-blur min-[440px]:px-3 md:px-4">
