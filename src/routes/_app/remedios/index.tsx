@@ -25,7 +25,22 @@ function lerModo(): Modo {
   }
 }
 
-const nomeComDose = (r: Remedio) => (r.dose ? `${r.remedio} ${r.dose}` : r.remedio)
+/** "9h (em jejum)" -> "09:00 (em jejum)"; "13h15" -> "13:15" */
+const hora = (t: string) =>
+  t.replace(/\b(\d{1,2})h(\d{2})?\b/g, (_, h: string, m?: string) => `${h.padStart(2, '0')}:${m ?? '00'}`)
+
+/** "Puran T4 (levotiroxina)": nome de marca em negrito, o genérico embaixo, mais leve. */
+function NomeRemedio({ nome, className }: { nome: string; className: string }) {
+  const m = nome.match(/^(.*?)\s*\(([^)]+)\)\s*$/)
+  return (
+    <>
+      <h3 className={className}>{m ? m[1] : nome}</h3>
+      {m ? <p className="text-base leading-snug opacity-75">{m[2]}</p> : null}
+    </>
+  )
+}
+
+const juntar = (...partes: (string | undefined)[]) => partes.filter(Boolean).join(' · ')
 
 function Remedios() {
   const itens = Route.useLoaderData()
@@ -123,21 +138,22 @@ function PorRemedio({ itens }: { itens: Remedio[] }) {
               corCartaoDestaque(r.deQuem, pessoa),
             )}
           >
-            <h3 className="text-xl font-semibold leading-snug">{r.remedio}</h3>
-            {r.dose ? <p className="text-lg">{r.dose}</p> : null}
-            {mesmaQtd && r.horarios[0]?.quantidade ? (
-              <p className="mt-3 text-lg font-medium">{r.horarios[0].quantidade}</p>
+            <NomeRemedio nome={r.remedio} className="text-xl font-bold leading-snug" />
+            {r.dose || (mesmaQtd && r.horarios[0]?.quantidade) ? (
+              <p className="mt-2 text-lg font-medium">
+                {juntar(r.dose, mesmaQtd ? r.horarios[0]?.quantidade : undefined)}
+              </p>
             ) : null}
             {r.horarios.length ? (
               mesmaQtd ? (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {r.horarios.map((h) => (
                     <span
                       key={h.rotulo}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1 text-base font-medium"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-2.5 py-1 text-base font-medium"
                     >
                       <ClockIcon className="size-4" />
-                      {h.rotulo}
+                      {hora(h.rotulo)}
                     </span>
                   ))}
                 </div>
@@ -145,7 +161,11 @@ function PorRemedio({ itens }: { itens: Remedio[] }) {
                 <ul className="mt-3 space-y-1.5">
                   {r.horarios.map((h) => (
                     <li key={h.rotulo} className="text-base">
-                      <span className="font-semibold">{h.rotulo}:</span> {h.quantidade}
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <ClockIcon className="size-4" />
+                        {hora(h.rotulo)}
+                      </span>
+                      <span className="block pl-5.5">{h.quantidade}</span>
                     </li>
                   ))}
                 </ul>
@@ -192,13 +212,15 @@ function PorHorario({ itens }: { itens: Remedio[] }) {
         >
           <h3 className="flex items-center gap-2 text-xl font-semibold">
             <ClockIcon className="size-5 shrink-0" />
-            {h.rotulo}
+            {hora(h.rotulo)}
           </h3>
           <ul className="mt-3 divide-y divide-foreground/10">
             {h.doses.map(({ r, quantidade }) => (
               <li key={r.id} className="py-2">
-                <p className="text-lg font-medium leading-snug">{nomeComDose(r)}</p>
-                {quantidade ? <p className="text-base">{quantidade}</p> : null}
+                <NomeRemedio nome={r.remedio} className="text-lg font-bold leading-snug" />
+                {r.dose || quantidade ? (
+                  <p className="text-base font-medium">{juntar(r.dose, quantidade)}</p>
+                ) : null}
                 {r.observacao ? (
                   <p className="text-sm text-muted-foreground">{r.observacao}</p>
                 ) : null}
