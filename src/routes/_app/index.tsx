@@ -219,9 +219,9 @@ function Inicio() {
       {internados.map((i) => (
         <div
           key={i.id}
-          className="rounded-2xl border-2 border-red-300 bg-red-100 px-4 py-3 text-red-950 shadow-sm md:px-6 md:py-4 dark:border-red-800 dark:bg-red-950 dark:text-red-50"
+          className="rounded-3xl bg-[oklch(0.55_0.2_25)] px-4 py-3 text-white shadow-sm md:px-6 md:py-4"
         >
-          <p className="flex items-center gap-1.5 text-sm font-semibold tracking-wide uppercase opacity-80">
+          <p className="flex items-center gap-1.5 text-sm font-semibold tracking-wide uppercase opacity-90">
             <HospitalIcon className="size-4" />
             Internação · {i.deQuem}
           </p>
