@@ -27,7 +27,9 @@ import {
   Vazio,
 } from "#/components/painel.tsx";
 import { cn } from "#/lib/utils.ts";
-import { BolinhaData } from "#/components/compromisso.tsx";
+import { BolinhaData, corForte } from "#/components/compromisso.tsx";
+
+const pendencias = (n: number) => (n === 1 ? "1 pendência" : `${n} pendências`);
 
 export const Route = createFileRoute("/_app/pendencias/")({
   loader: async () => {
@@ -225,7 +227,7 @@ function CardBloco({
     abertas.length === 0
       ? "Tudo resolvido"
       : [
-          faltam > 0 ? `${faltam} para fazer` : "",
+          faltam > 0 ? pendencias(faltam) : "",
           aguardando > 0 ? `${aguardando} aguardando` : "",
         ]
           .filter(Boolean)
@@ -233,13 +235,13 @@ function CardBloco({
   return (
     <li
       className={cn(
-        "relative rounded-2xl border border-l-4 bg-card p-4 pr-20 shadow-xs",
-        corFaixa(deQuem),
+        "relative rounded-3xl p-4 pr-20 shadow-xs",
+        corForte(deQuem),
       )}
     >
       <PessoaBadge deQuem={deQuem} />
       <TituloDoisPontos texto={semNumero(bloco.nome)} />
-      <p className="mt-1 text-base font-medium text-muted-foreground md:text-lg">
+      <p className="mt-1 text-base font-semibold opacity-90 md:text-lg">
         {resumo}
       </p>
       {primeira ? (
@@ -253,7 +255,7 @@ function CardBloco({
         size="icon"
         aria-label="Ver detalhes"
         onClick={onDetalhes}
-        className="absolute top-3 right-3 size-14 rounded-full"
+        className="absolute top-3 right-3 size-14 rounded-full border-0 bg-white text-slate-900 hover:bg-white/90"
       >
         <InfoIcon className="size-8" />
       </Button>
@@ -294,14 +296,16 @@ function Pendencias() {
         cor={CORES.pendencias}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={cn(
-            "rounded-full px-3 py-1 text-sm font-medium",
-            TONS.neutro,
-          )}
-        >
-          {faltam} para fazer
-        </span>
+        {faltam > 0 ? (
+          <span
+            className={cn(
+              "rounded-full px-3 py-1 text-sm font-medium",
+              TONS.neutro,
+            )}
+          >
+            {pendencias(faltam)}
+          </span>
+        ) : null}
         {aguardando > 0 ? (
           <span
             className={cn(
@@ -323,8 +327,12 @@ function Pendencias() {
             )}
           >
             {verResolvidos
-              ? `Esconder os ${resolvidos} resolvidos`
-              : `Ver os ${resolvidos} resolvidos`}
+              ? resolvidos === 1
+                ? "Esconder o resolvido"
+                : `Esconder os ${resolvidos} resolvidos`
+              : resolvidos === 1
+                ? "Ver 1 resolvido"
+                : `Ver os ${resolvidos} resolvidos`}
           </button>
         ) : null}
       </div>
@@ -336,8 +344,8 @@ function Pendencias() {
               <li
                 key={l.id}
                 className={cn(
-                  "flex items-start gap-3 rounded-2xl border border-l-4 bg-card p-4 shadow-xs min-[400px]:gap-4",
-                  corFaixa(l.deQuem),
+                  "flex items-start gap-3 rounded-3xl p-4 shadow-xs min-[400px]:gap-4",
+                  corForte(l.deQuem),
                 )}
               >
                 <BolinhaData
@@ -345,7 +353,6 @@ function Pendencias() {
                   mes={l.mes}
                   quando={l.quando}
                   hora={l.diaInteiro ? "" : l.hora}
-                  className="bg-amber-100 text-amber-950"
                 />
                 <div className="min-w-0 space-y-1">
                   <TituloDoisPontos texto={l.compromisso} separador=" – " />
