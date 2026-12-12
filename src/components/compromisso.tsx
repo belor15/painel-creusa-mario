@@ -16,44 +16,66 @@ export function corForte(deQuem: string): string {
   return "bg-primary text-primary-foreground";
 }
 
+const GENERICOS = /^(retorno|revisão|revisao|primeira consulta)$/i
+
 /**
- * Quebra o título da planilha em linhas organizadas:
- * cada parte separada por travessão vira uma linha, o que está entre
- * parênteses vai para a linha de baixo (sem os parênteses) e "Dr./Dra."
- * começa linha nova.
- * "Visita domiciliar TDN – Fisioterapeuta – Dra. Simone Zicari"
- *   -> ["Visita domiciliar TDN", "Fisioterapeuta", "Dra. Simone Zicari"]
+ * Quebra o título da planilha em linhas organizadas. A 1ª linha (negrito)
+ * é O QUE é o evento; cada parte separada por travessão vira uma linha.
+ * - Parte genérica no começo ("Retorno – Urologista") vai para o fim entre
+ *   parênteses: "Urologista (retorno)".
+ * - Parênteses com nome de profissional "(Dra. Simone)" viram linha própria,
+ *   sem parênteses; outros parênteses ficam na mesma linha.
+ * - "Dr./Dra." no meio do texto começa linha nova.
  */
 export function linhasTitulo(t: string): Array<string> {
-  const out: Array<string> = [];
-  for (const parte of t.split(/\s+[–—-]\s+/)) {
-    const m = /^(.*?)\s*\(([^)]*)\)\s*(.*)$/.exec(parte);
-    const pedacos = m ? [m[1] ?? "", m[2] ?? "", m[3] ?? ""] : [parte];
+  let partes = t.split(/\s+[–—-]\s+/).map((p) => p.trim()).filter(Boolean)
+  if (partes.length > 1 && GENERICOS.test(partes[0]!)) {
+    const g = partes[0]!.toLowerCase()
+    partes = partes.slice(1)
+    partes[0] = partes[0]!.replace(/^(.*?)(\s+Dra?\.\s.*)?$/, `$1 (${g})$2`)
+  }
+  const out: Array<string> = []
+  for (const parte of partes) {
+    const m = /^(.*?)\s*\((Dra?\.\s[^)]*)\)\s*(.*)$/.exec(parte)
+    const pedacos = m ? [m[1] ?? '', m[2] ?? '', m[3] ?? ''] : [parte]
     for (const p of pedacos) {
       for (const q of p.split(/\s+(?=Dra?\.\s)/)) {
-        const x = q.trim();
-        if (x) out.push(x);
+        const x = q.trim()
+        if (x) out.push(x)
       }
     }
   }
-  return out.length ? out : [t];
+  return out.length ? out : [t]
+}
+
+/** "Urologista (retorno)" -> negrito "Urologista" + "(retorno)" mais leve. */
+function ComParenteses({ texto }: { texto: string }) {
+  const m = /^(.*?)\s*(\([^)]*\))$/.exec(texto)
+  if (!m || !m[1]) return <>{texto}</>
+  return (
+    <>
+      {m[1]} <span className="font-medium opacity-90">{m[2]}</span>
+    </>
+  )
 }
 
 export function TituloCompromisso({ titulo }: { titulo: string }) {
-  const [primeira, ...resto] = linhasTitulo(titulo);
+  const [primeira = '', ...resto] = linhasTitulo(titulo)
   return (
     <div className="min-w-0">
-      <p className="text-xl leading-snug font-bold md:text-2xl">{primeira}</p>
+      <p className="text-lg leading-snug font-bold min-[400px]:text-xl md:text-2xl">
+        <ComParenteses texto={primeira} />
+      </p>
       {resto.map((l, i) => (
         <p
           key={i}
-          className="text-lg leading-snug font-medium opacity-90 md:text-xl"
+          className="text-base leading-snug font-medium opacity-90 min-[400px]:text-lg md:text-xl"
         >
           {l}
         </p>
       ))}
     </div>
-  );
+  )
 }
 
 /** Bolinha da data: dia, mês, dia da semana e hora. */
@@ -69,8 +91,8 @@ export function BolinhaData({
   hora: string;
 }) {
   return (
-    <div className="flex w-20 shrink-0 flex-col items-center self-start rounded-2xl bg-white/25 px-1 py-2.5 md:w-24">
-      <span className="text-4xl leading-none font-bold">{dia}</span>
+    <div className="flex w-[4.25rem] shrink-0 flex-col items-center self-start rounded-2xl bg-white/25 px-1 py-2.5 min-[400px]:w-20 md:w-24">
+      <span className="text-[2rem] leading-none font-bold min-[400px]:text-4xl">{dia}</span>
       <span className="text-base font-semibold uppercase">{mes}</span>
       <span className="mt-1.5 w-full border-t border-current/30 pt-1.5 text-center text-lg leading-tight font-semibold">
         {diaSemanaCurto(quando)}
@@ -118,11 +140,11 @@ export function TipoBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-0.5 text-sm font-semibold text-slate-900",
+        "inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[length:0.8rem] font-semibold whitespace-nowrap text-slate-900 md:gap-1.5 md:px-3 md:text-sm",
         className,
       )}
     >
-      <v.icon className="size-4" />
+      <v.icon className="size-3.5 md:size-4" />
       {v.texto}
     </span>
   );

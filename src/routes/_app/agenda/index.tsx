@@ -53,18 +53,18 @@ function CartaoAgenda({ item, marcado }: { item: Item; marcado?: boolean }) {
         marcado && "ring-4 ring-slate-700 ring-offset-2",
       )}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <PessoaBadge deQuem={item.deQuem} />
-        <TipoBadge tipo={item.tipo} compromisso={item.compromisso} />
-      </div>
-      <div className="mt-3 flex gap-4 md:gap-5">
+      <div className="flex gap-3 min-[400px]:gap-4 md:gap-5">
         <BolinhaData
           dia={item.dia}
           mes={item.mes}
           quando={item.quando}
           hora={item.hora}
         />
-        <div className="min-w-0 flex-1 self-center">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-1 md:gap-2 [&>span:first-child]:px-2 [&>span:first-child]:text-[0.8rem] md:[&>span:first-child]:px-3 md:[&>span:first-child]:text-sm">
+            <PessoaBadge deQuem={item.deQuem} />
+            <TipoBadge tipo={item.tipo} compromisso={item.compromisso} />
+          </div>
           <TituloCompromisso titulo={item.compromisso} />
         </div>
       </div>
