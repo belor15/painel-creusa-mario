@@ -26,7 +26,7 @@ import {
   horaCurta,
 } from '#/lib/painel.ts'
 import { useUsuario } from '#/lib/auth.ts'
-import { combina, corCartaoDestaque } from '#/lib/pessoa.ts'
+import { combina } from '#/lib/pessoa.ts'
 import { usePessoa } from '#/lib/use-pessoa.ts'
 import { CORES } from '#/components/painel.tsx'
 import { cn } from '#/lib/utils.ts'
@@ -90,6 +90,12 @@ function corProximo(deQuem: string): string {
   if (deQuem === 'Creusa') return 'bg-[oklch(0.5_0.15_305)] text-white'
   if (deQuem === 'Mário') return 'bg-[oklch(0.82_0.16_85)] text-[oklch(0.3_0.06_70)]'
   return 'bg-primary text-primary-foreground'
+}
+
+/** "Fisio TDN (Dra. Simone)" -> ["Fisio TDN", "(Dra. Simone)"]: parênteses na linha de baixo. */
+function partirTitulo(t: string): [string, string] {
+  const i = t.indexOf(' (')
+  return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : [t, '']
 }
 
 function qtd(n: number, um: string, varios: string): string {
@@ -204,29 +210,23 @@ function Inicio() {
       {internados.map((i) => (
         <div
           key={i.id}
-          className={cn(
-            'rounded-3xl border-2 p-5 shadow-sm md:p-7',
-            corCartaoDestaque(i.deQuem, 'todos'),
-          )}
+          className="rounded-2xl border-2 border-red-300 bg-red-100 px-4 py-3 text-red-950 shadow-sm md:px-6 md:py-4 dark:border-red-800 dark:bg-red-950 dark:text-red-50"
         >
-          <p className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase opacity-80">
-            <HospitalIcon className="size-5" />
+          <p className="flex items-center gap-1.5 text-sm font-semibold tracking-wide uppercase opacity-80">
+            <HospitalIcon className="size-4" />
             Internação · {i.deQuem}
           </p>
-          <p className="mt-2 text-2xl leading-snug font-bold md:text-3xl">
+          <p className="mt-1 text-xl leading-snug font-bold md:text-2xl">
             {i.hospital}
           </p>
-          {i.onde ? (
-            <p className="mt-1 text-xl leading-snug font-semibold md:text-2xl">
-              {i.onde}
-            </p>
-          ) : null}
-          {i.visita ? (
-            <p className="mt-3 text-lg leading-snug">
-              <span className="font-semibold">Horário de visita:</span>{' '}
-              {i.visita}
-            </p>
-          ) : null}
+          <p className="flex flex-wrap gap-x-4 text-lg leading-snug">
+            {i.onde ? <span className="font-semibold">{i.onde}</span> : null}
+            {i.visita ? (
+              <span>
+                <span className="font-semibold">Visita</span> {i.visita}
+              </span>
+            ) : null}
+          </p>
         </div>
       ))}
 
@@ -259,9 +259,21 @@ function Inicio() {
                 </span>
               ) : null}
             </div>
-            <p className="min-w-0 text-xl leading-snug font-semibold md:text-2xl">
-              {proximo.compromisso}
-            </p>
+            <div className="min-w-0">
+              {proximo.deQuem ? (
+                <p className="text-base font-semibold tracking-wide uppercase opacity-85">
+                  {proximo.deQuem}
+                </p>
+              ) : null}
+              <p className="text-xl leading-snug font-semibold md:text-2xl">
+                {partirTitulo(proximo.compromisso)[0]}
+              </p>
+              {partirTitulo(proximo.compromisso)[1] ? (
+                <p className="text-lg leading-snug font-medium opacity-90 md:text-xl">
+                  {partirTitulo(proximo.compromisso)[1]}
+                </p>
+              ) : null}
+            </div>
           </div>
         </Link>
       ) : null}
