@@ -91,22 +91,11 @@ function CartaoAgenda({ item, marcado }: { item: Item; marcado?: boolean }) {
         ) : null}
         {item.telefone ? (
           <Linha icon={PhoneIcon} rotulo="Telefone">
-            <Telefone texto={item.telefone} />
+            {item.telefone}
           </Linha>
         ) : null}
       </dl>
     </article>
-  );
-}
-
-function Telefone({ texto }: { texto: string }) {
-  const m = texto.match(/^(.*?):\s*(\+?[\d\s().-]{8,})$/);
-  if (!m) return <>{texto}</>;
-  return (
-    <>
-      {m[1]}
-      <span className="block whitespace-nowrap">{m[2]}</span>
-    </>
   );
 }
 
@@ -191,23 +180,23 @@ function Agenda() {
         cor={CORES.agenda}
       />
 
-      <div className="space-y-6 xl:grid xl:grid-cols-[21rem_minmax(0,1fr)] xl:items-start xl:gap-6 xl:space-y-0">
-        <section className="space-y-3 rounded-2xl border bg-card p-3 md:p-5 xl:sticky xl:top-20">
+      <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+        <section className="space-y-3 rounded-2xl border bg-card p-3 md:p-5 lg:sticky lg:top-20">
           <div className="flex items-center justify-between gap-2">
             <Button
               variant="outline"
-              className="size-12 shrink-0 min-[400px]:size-14 xl:size-11"
+              className="size-14 shrink-0"
               aria-label="Mês anterior"
               onClick={() => mudarMes(-1)}
             >
               <ChevronLeftIcon className="size-8" />
             </Button>
-            <h2 className="text-center text-lg font-semibold whitespace-nowrap min-[400px]:text-xl md:text-2xl xl:text-xl">
+            <h2 className="text-center text-xl font-semibold md:text-2xl">
               {MESES[mes]} de {ano}
             </h2>
             <Button
               variant="outline"
-              className="size-12 shrink-0 min-[400px]:size-14 xl:size-11"
+              className="size-14 shrink-0"
               aria-label="Próximo mês"
               onClick={() => mudarMes(1)}
             >
@@ -215,11 +204,11 @@ function Agenda() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 md:gap-2 xl:gap-1">
+          <div className="grid grid-cols-7 gap-1 md:gap-2">
             {SEMANA.map((s) => (
               <div
                 key={s}
-                className="py-1 text-center text-sm font-semibold text-muted-foreground md:text-base xl:text-sm"
+                className="py-1 text-center text-sm font-semibold text-muted-foreground md:text-base"
               >
                 {s}
               </div>
