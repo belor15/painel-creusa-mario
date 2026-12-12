@@ -239,8 +239,14 @@ function Inicio() {
             corProximo(proximo.deQuem),
           )}
         >
-          <p className="text-sm font-semibold tracking-wide uppercase opacity-85">
-            Próximo compromisso
+          <p className="text-sm font-semibold tracking-wide uppercase">
+            <span className="opacity-85">Próximo compromisso</span>
+            {proximo.deQuem ? (
+              <>
+                <span className="opacity-85">{' – '}</span>
+                <span className="font-extrabold">{proximo.deQuem}</span>
+              </>
+            ) : null}
           </p>
           <div className="mt-3 flex items-center gap-4 md:gap-5">
             <div className="flex w-20 shrink-0 flex-col items-center rounded-2xl bg-white/25 px-1 py-2.5 md:w-24">
@@ -260,11 +266,6 @@ function Inicio() {
               ) : null}
             </div>
             <div className="min-w-0">
-              {proximo.deQuem ? (
-                <p className="text-base font-semibold tracking-wide uppercase opacity-85">
-                  {proximo.deQuem}
-                </p>
-              ) : null}
               <p className="text-xl leading-snug font-semibold md:text-2xl">
                 {partirTitulo(proximo.compromisso)[0]}
               </p>
