@@ -18,7 +18,7 @@ import {
   listChecklists,
   marcarItem,
 } from "#/lib/painel.ts";
-import { combina, corCartaoDestaque, corFaixa } from "#/lib/pessoa.ts";
+import { combina, corFaixa } from "#/lib/pessoa.ts";
 import { usePessoa } from "#/lib/use-pessoa.ts";
 import { Button } from "#/components/ui/button.tsx";
 import {
@@ -29,6 +29,9 @@ import {
   Vazio,
 } from "#/components/painel.tsx";
 import { cn } from "#/lib/utils.ts";
+import { BolinhaData, corForte } from "#/components/compromisso.tsx";
+
+const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 export const Route = createFileRoute("/_app/checklists/")({
   validateSearch: (s: Record<string, unknown>): { lista?: string } => ({
@@ -163,7 +166,7 @@ function Checklists() {
       {listas.length === 0 && basicos.length === 0 ? (
         <Vazio>Nenhuma lista por enquanto.</Vazio>
       ) : !atual ? (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-4 xl:grid-cols-2">
           {basicos.length ? (
             <li>
               <button
@@ -192,27 +195,30 @@ function Checklists() {
                   type="button"
                   onClick={() => abrir(l.chave)}
                   className={cn(
-                    "flex h-full w-full items-center gap-3 rounded-2xl border p-4 text-left shadow-xs transition hover:brightness-[0.98] md:p-5",
-                    corCartaoDestaque(l.deQuem, pessoa),
+                    "flex h-full w-full items-center gap-2.5 rounded-3xl p-4 text-left shadow-xs transition hover:brightness-[0.97] min-[400px]:gap-4 md:p-5",
+                    corForte(l.deQuem),
                   )}
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    {pessoa === "todos" ? (
+                  {l.dataISO ? (
+                    <BolinhaData
+                      dia={l.dataISO.slice(8, 10)}
+                      mes={MESES_CURTOS[Number(l.dataISO.slice(5, 7)) - 1] ?? ""}
+                      quando={`${l.dataISO}T12:00:00-03:00`}
+                      hora=""
+                    />
+                  ) : null}
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-1">
                       <PessoaBadge deQuem={l.deQuem} />
-                    ) : null}
-                    {l.dataISO ? (
-                      <p className="text-base font-semibold text-primary">
-                        {dataDaLista(l.dataISO)}
-                      </p>
-                    ) : null}
-                    <h2 className="text-xl leading-snug font-semibold">
+                    </div>
+                    <h2 className="text-lg leading-snug font-bold md:text-xl xl:text-lg">
                       {l.titulo}
                     </h2>
-                    <p className="text-muted-foreground">
+                    <p className="font-medium opacity-90">
                       {prontos} de {todos.length} prontos
                     </p>
                   </div>
-                  <ChevronRightIcon className="size-6 shrink-0 text-muted-foreground" />
+                  <ChevronRightIcon className="size-5 shrink-0 opacity-80 md:size-6" />
                 </button>
               </li>
             );
