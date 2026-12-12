@@ -592,3 +592,30 @@ export async function desmarcarTudo({ data }: { data: { ids: Array<string> } }) 
   limparCache()
   return { ok: true }
 }
+
+// ---------- Internação ----------
+// Aba "Internação": uma linha por internação. Só aparece no app quando
+// "Internado agora" = Sim. Para encerrar, trocar para Não (fica o histórico).
+
+const internacao = { aba: 'Internação', fields: {
+    deQuem: 'De quem é',
+    hospital: 'Hospital',
+    onde: 'Onde está',
+    visita: 'Horário de visita',
+    agora: 'Internado agora',
+  } } as const
+
+export type Internacao = { id: string; deQuem: string; hospital: string; onde: string; visita: string }
+
+export const listInternacoes = async (): Promise<Array<Internacao>> => {
+  const res = await listar(internacao)
+  return res.records
+    .filter((r) => texto(r.fields.agora).toLowerCase() === 'sim')
+    .map((r) => ({
+      id: r.id,
+      deQuem: texto(r.fields.deQuem),
+      hospital: texto(r.fields.hospital),
+      onde: texto(r.fields.onde),
+      visita: texto(r.fields.visita),
+    }))
+}

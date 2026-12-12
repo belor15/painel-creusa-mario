@@ -2,6 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import {
   CalendarDaysIcon,
   ClipboardCheckIcon,
+  HospitalIcon,
   FileTextIcon,
   FlaskConicalIcon,
   ListTodoIcon,
@@ -13,6 +14,7 @@ import type { LucideIcon } from 'lucide-react'
 import {
   listAgenda,
   listChecklists,
+  listInternacoes,
   listContatos,
   listDuvidas,
   listExames,
@@ -24,7 +26,7 @@ import {
   horaCurta,
 } from '#/lib/painel.ts'
 import { useUsuario } from '#/lib/auth.ts'
-import { combina } from '#/lib/pessoa.ts'
+import { combina, corCartaoDestaque } from '#/lib/pessoa.ts'
 import { usePessoa } from '#/lib/use-pessoa.ts'
 import { CORES } from '#/components/painel.tsx'
 import { cn } from '#/lib/utils.ts'
@@ -40,6 +42,7 @@ export const Route = createFileRoute('/_app/')({
       duvidas,
       checklists,
       contatos,
+      internacoes,
     ] = await Promise.all([
       listAgenda(),
       listPendencias(),
@@ -49,6 +52,7 @@ export const Route = createFileRoute('/_app/')({
       listDuvidas(),
       listChecklists(),
       listContatos(),
+      listInternacoes(),
     ])
     return {
       agenda,
@@ -59,6 +63,7 @@ export const Route = createFileRoute('/_app/')({
       duvidas,
       checklists,
       contatos,
+      internacoes,
     }
   },
   component: Inicio,
@@ -90,6 +95,7 @@ function Inicio() {
   const user = useUsuario()
   const nome = user?.fullName.split(' ')[0] ?? ''
 
+  const internados = d.internacoes.filter((x) => combina(x.deQuem, pessoa))
   const proximos = d.agenda.itens.filter(
     (a) => !a.passado && !ehLembrete(a) && combina(a.deQuem, pessoa),
   )
@@ -187,6 +193,35 @@ function Inicio() {
           {d.agenda.hojeTexto}
         </p>
       </div>
+
+      {internados.map((i) => (
+        <div
+          key={i.id}
+          className={cn(
+            'rounded-3xl border-2 p-5 shadow-sm md:p-7',
+            corCartaoDestaque(i.deQuem, 'todos'),
+          )}
+        >
+          <p className="flex items-center gap-2 text-sm font-semibold tracking-wide uppercase opacity-80">
+            <HospitalIcon className="size-5" />
+            Internação · {i.deQuem}
+          </p>
+          <p className="mt-2 text-2xl leading-snug font-bold md:text-3xl">
+            {i.hospital}
+          </p>
+          {i.onde ? (
+            <p className="mt-1 text-xl leading-snug font-semibold md:text-2xl">
+              {i.onde}
+            </p>
+          ) : null}
+          {i.visita ? (
+            <p className="mt-3 text-lg leading-snug">
+              <span className="font-semibold">Horário de visita:</span>{' '}
+              {i.visita}
+            </p>
+          ) : null}
+        </div>
+      ))}
 
       {proximo ? (
         <Link
