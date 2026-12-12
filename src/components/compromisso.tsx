@@ -16,7 +16,7 @@ export function corForte(deQuem: string): string {
   return "bg-primary text-primary-foreground";
 }
 
-const GENERICOS = /^(retorno|revisão|revisao|primeira consulta)$/i
+const GENERICOS = /^(retorno|revisão|revisao|primeira consulta)$/i;
 
 /**
  * Quebra o título da planilha em linhas organizadas. A 1ª linha (negrito)
@@ -28,39 +28,42 @@ const GENERICOS = /^(retorno|revisão|revisao|primeira consulta)$/i
  * - "Dr./Dra." no meio do texto começa linha nova.
  */
 export function linhasTitulo(t: string): Array<string> {
-  let partes = t.split(/\s+[–—-]\s+/).map((p) => p.trim()).filter(Boolean)
+  let partes = t
+    .split(/\s+[–—-]\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (partes.length > 1 && GENERICOS.test(partes[0]!)) {
-    const g = partes[0]!.toLowerCase()
-    partes = partes.slice(1)
-    partes[0] = partes[0]!.replace(/^(.*?)(\s+Dra?\.\s.*)?$/, `$1 (${g})$2`)
+    const g = partes[0]!.toLowerCase();
+    partes = partes.slice(1);
+    partes[0] = partes[0]!.replace(/^(.*?)(\s+Dra?\.\s.*)?$/, `$1 (${g})$2`);
   }
-  const out: Array<string> = []
+  const out: Array<string> = [];
   for (const parte of partes) {
-    const m = /^(.*?)\s*\((Dra?\.\s[^)]*)\)\s*(.*)$/.exec(parte)
-    const pedacos = m ? [m[1] ?? '', m[2] ?? '', m[3] ?? ''] : [parte]
+    const m = /^(.*?)\s*\((Dra?\.\s[^)]*)\)\s*(.*)$/.exec(parte);
+    const pedacos = m ? [m[1] ?? "", m[2] ?? "", m[3] ?? ""] : [parte];
     for (const p of pedacos) {
       for (const q of p.split(/\s+(?=Dra?\.\s)/)) {
-        const x = q.trim()
-        if (x) out.push(x)
+        const x = q.trim();
+        if (x) out.push(x);
       }
     }
   }
-  return out.length ? out : [t]
+  return out.length ? out : [t];
 }
 
 /** "Urologista (retorno)" -> negrito "Urologista" + "(retorno)" mais leve. */
 function ComParenteses({ texto }: { texto: string }) {
-  const m = /^(.*?)\s*(\([^)]*\))$/.exec(texto)
-  if (!m || !m[1]) return <>{texto}</>
+  const m = /^(.*?)\s*(\([^)]*\))$/.exec(texto);
+  if (!m || !m[1]) return <>{texto}</>;
   return (
     <>
       {m[1]} <span className="font-medium opacity-90">{m[2]}</span>
     </>
-  )
+  );
 }
 
 export function TituloCompromisso({ titulo }: { titulo: string }) {
-  const [primeira = '', ...resto] = linhasTitulo(titulo)
+  const [primeira = "", ...resto] = linhasTitulo(titulo);
   return (
     <div className="min-w-0">
       <p className="text-lg leading-snug font-bold min-[400px]:text-xl md:text-2xl">
@@ -75,7 +78,7 @@ export function TituloCompromisso({ titulo }: { titulo: string }) {
         </p>
       ))}
     </div>
-  )
+  );
 }
 
 /** Bolinha da data: dia, mês, dia da semana e hora. */
@@ -84,15 +87,24 @@ export function BolinhaData({
   mes,
   quando,
   hora,
+  className,
 }: {
   dia: string;
   mes: string;
   quando: string;
   hora: string;
+  className?: string;
 }) {
   return (
-    <div className="flex w-[4.25rem] shrink-0 flex-col items-center self-start rounded-2xl bg-white/25 px-1 py-2.5 min-[400px]:w-20 md:w-24">
-      <span className="text-[2rem] leading-none font-bold min-[400px]:text-4xl">{dia}</span>
+    <div
+      className={cn(
+        "flex w-[4.25rem] shrink-0 flex-col items-center self-start rounded-2xl bg-white/25 px-1 py-2.5 min-[400px]:w-20 md:w-24",
+        className,
+      )}
+    >
+      <span className="text-[2rem] leading-none font-bold min-[400px]:text-4xl">
+        {dia}
+      </span>
       <span className="text-base font-semibold uppercase">{mes}</span>
       <span className="mt-1.5 w-full border-t border-current/30 pt-1.5 text-center text-lg leading-tight font-semibold">
         {diaSemanaCurto(quando)}

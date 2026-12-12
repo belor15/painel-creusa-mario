@@ -1,83 +1,86 @@
-import { useState } from 'react'
-import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { BellIcon, InfoIcon, ListTodoIcon } from 'lucide-react'
-import { Button } from '#/components/ui/button.tsx'
+import { useState } from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { InfoIcon, ListTodoIcon } from "lucide-react";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '#/components/ui/dialog.tsx'
-import { toast } from 'sonner'
+} from "#/components/ui/dialog.tsx";
+import { toast } from "sonner";
 import {
   SITUACOES,
   ehLembrete,
-  horaCurta,
   listAgenda,
   listPendencias,
   mudarSituacao,
-} from '#/lib/painel.ts'
-import type { SituacaoId } from '#/lib/painel.ts'
-import { combina, corFaixa } from '#/lib/pessoa.ts'
-import { usePessoa } from '#/lib/use-pessoa.ts'
+} from "#/lib/painel.ts";
+import type { SituacaoId } from "#/lib/painel.ts";
+import { combina, corFaixa } from "#/lib/pessoa.ts";
+import { usePessoa } from "#/lib/use-pessoa.ts";
 import {
   CORES,
   PessoaBadge,
   TONS,
   Titulo,
   Vazio,
-} from '#/components/painel.tsx'
-import { cn } from '#/lib/utils.ts'
+} from "#/components/painel.tsx";
+import { cn } from "#/lib/utils.ts";
+import { BolinhaData } from "#/components/compromisso.tsx";
 
-export const Route = createFileRoute('/_app/pendencias/')({
+export const Route = createFileRoute("/_app/pendencias/")({
   loader: async () => {
-    const [itens, agenda] = await Promise.all([listPendencias(), listAgenda()])
-    return { itens, lembretes: agenda.itens.filter((a) => !a.passado && ehLembrete(a)) }
+    const [itens, agenda] = await Promise.all([listPendencias(), listAgenda()]);
+    return {
+      itens,
+      lembretes: agenda.itens.filter((a) => !a.passado && ehLembrete(a)),
+    };
   },
   component: Pendencias,
-})
+});
 
-type Item = Awaited<ReturnType<typeof listPendencias>>[number]
+type Item = Awaited<ReturnType<typeof listPendencias>>[number];
 
 const ATIVO: Record<string, string> = {
   Falta:
-    'bg-slate-700 text-white shadow-sm dark:bg-slate-200 dark:text-slate-900',
-  'Aguardando resposta':
-    'bg-amber-500 text-white shadow-sm dark:bg-amber-400 dark:text-amber-950',
+    "bg-slate-700 text-white shadow-sm dark:bg-slate-200 dark:text-slate-900",
+  "Aguardando resposta":
+    "bg-amber-500 text-white shadow-sm dark:bg-amber-400 dark:text-amber-950",
   Resolvido:
-    'bg-emerald-600 text-white shadow-sm dark:bg-emerald-400 dark:text-emerald-950',
-}
+    "bg-emerald-600 text-white shadow-sm dark:bg-emerald-400 dark:text-emerald-950",
+};
 
 function ItemPendencia({ item }: { item: Item }) {
-  const router = useRouter()
-  const [salvando, setSalvando] = useState<string | null>(null)
+  const router = useRouter();
+  const [salvando, setSalvando] = useState<string | null>(null);
 
   async function mudar(id: SituacaoId, label: string) {
-    if (item.situacaoId === id) return
-    setSalvando(id)
+    if (item.situacaoId === id) return;
+    setSalvando(id);
     try {
-      await mudarSituacao({ data: { id: item.id, situacao: id } })
-      toast.success(`Marcado como "${label}"`)
-      await router.invalidate()
+      await mudarSituacao({ data: { id: item.id, situacao: id } });
+      toast.success(`Marcado como "${label}"`);
+      await router.invalidate();
     } catch {
-      toast.error('Não deu para salvar. Tente de novo.')
+      toast.error("Não deu para salvar. Tente de novo.");
     } finally {
-      setSalvando(null)
+      setSalvando(null);
     }
   }
 
   return (
     <li
       className={cn(
-        'rounded-2xl border border-l-4 bg-card p-4 shadow-xs',
+        "rounded-2xl border border-l-4 bg-card p-4 shadow-xs",
         corFaixa(item.deQuem),
       )}
     >
       <PessoaBadge deQuem={item.deQuem} />
       <p
         className={cn(
-          'mt-2 text-base leading-relaxed md:text-lg',
-          item.situacao === 'Resolvido' && 'text-muted-foreground',
+          "mt-2 text-base leading-relaxed md:text-lg",
+          item.situacao === "Resolvido" && "text-muted-foreground",
         )}
       >
         {item.tarefa}
@@ -88,7 +91,7 @@ function ItemPendencia({ item }: { item: Item }) {
         className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1"
       >
         {SITUACOES.map((s) => {
-          const ativo = item.situacaoId === s.id
+          const ativo = item.situacaoId === s.id;
           return (
             <button
               key={s.id}
@@ -97,15 +100,15 @@ function ItemPendencia({ item }: { item: Item }) {
               disabled={salvando !== null}
               onClick={() => void mudar(s.id, s.label)}
               className={cn(
-                'rounded-lg px-1 py-3 text-[0.8rem] font-medium whitespace-nowrap transition sm:px-2 sm:text-sm md:text-base',
+                "rounded-lg px-1 py-3 text-[0.8rem] font-medium whitespace-nowrap transition sm:px-2 sm:text-sm md:text-base",
                 ativo
                   ? ATIVO[s.label]
-                  : 'text-muted-foreground hover:bg-background hover:text-foreground',
+                  : "text-muted-foreground hover:bg-background hover:text-foreground",
               )}
             >
-              {salvando === s.id ? 'Salvando…' : s.curto}
+              {salvando === s.id ? "Salvando…" : s.curto}
             </button>
-          )
+          );
         })}
       </div>
       {item.mudadoPor ? (
@@ -114,39 +117,39 @@ function ItemPendencia({ item }: { item: Item }) {
         </p>
       ) : null}
     </li>
-  )
+  );
 }
 
-type Bloco = { nome: string; itens: Array<Item> }
-type Lista = { nome: string; blocos: Array<Bloco> }
+type Bloco = { nome: string; itens: Array<Item> };
+type Lista = { nome: string; blocos: Array<Bloco> };
 
 function agrupar(itens: Array<Item>): Array<Lista> {
-  const listas: Array<Lista> = []
+  const listas: Array<Lista> = [];
   for (const it of itens) {
-    let lista = listas.find((l) => l.nome === it.lista)
+    let lista = listas.find((l) => l.nome === it.lista);
     if (!lista) {
-      lista = { nome: it.lista, blocos: [] }
-      listas.push(lista)
+      lista = { nome: it.lista, blocos: [] };
+      listas.push(lista);
     }
-    let bloco = lista.blocos.find((b) => b.nome === it.bloco)
+    let bloco = lista.blocos.find((b) => b.nome === it.bloco);
     if (!bloco) {
-      bloco = { nome: it.bloco, itens: [] }
-      lista.blocos.push(bloco)
+      bloco = { nome: it.bloco, itens: [] };
+      lista.blocos.push(bloco);
     }
-    bloco.itens.push(it)
+    bloco.itens.push(it);
   }
-  return listas
+  return listas;
 }
 
 function ItensDoBloco({ itens }: { itens: Array<Item> }) {
   return (
     <ul className="space-y-3">
       {itens.map((it, i) => {
-        const anterior = itens[i - 1]
+        const anterior = itens[i - 1];
         const novoSub =
-          it.subtitulo !== '' && it.subtitulo !== anterior?.subtitulo
+          it.subtitulo !== "" && it.subtitulo !== anterior?.subtitulo;
         const novoGrupo =
-          it.grupo !== '' && (it.grupo !== anterior?.grupo || novoSub)
+          it.grupo !== "" && (it.grupo !== anterior?.grupo || novoSub);
         return (
           <div key={it.id} className="space-y-3">
             {novoSub ? (
@@ -161,55 +164,81 @@ function ItensDoBloco({ itens }: { itens: Array<Item> }) {
             ) : null}
             <ItemPendencia item={it} />
           </div>
-        )
+        );
       })}
     </ul>
-  )
+  );
 }
 
 function semNumero(nome: string): string {
-  return nome.replace(/^\s*\d+\s*[.)\-–]\s*/, '')
+  return nome.replace(/^\s*\d+\s*[.)\-–]\s*/, "");
 }
 
 function pessoasDoBloco(itens: Array<Item>): string {
-  const nomes: Array<string> = []
+  const nomes: Array<string> = [];
   for (const it of itens) {
     for (const n of it.deQuem.split(/\s+e\s+/)) {
-      if (n !== '' && !nomes.includes(n)) nomes.push(n)
+      if (n !== "" && !nomes.includes(n)) nomes.push(n);
     }
   }
-  return nomes.join(' e ')
+  return nomes.join(" e ");
+}
+
+/** "Remédio: buscar na RioFarmes" -> 1ª parte em negrito, o resto embaixo. */
+function TituloDoisPontos({
+  texto,
+  separador = ": ",
+}: {
+  texto: string;
+  separador?: string;
+}) {
+  const i = texto.indexOf(separador);
+  return (
+    <div className="mt-1">
+      <h3 className="text-lg leading-snug font-bold md:text-xl">
+        {i >= 0 ? texto.slice(0, i) : texto}
+      </h3>
+      {i >= 0 ? (
+        <p className="text-base leading-snug font-medium md:text-lg">
+          {texto.slice(i + separador.length)}
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 function CardBloco({
   bloco,
   onDetalhes,
 }: {
-  bloco: Bloco
-  onDetalhes: () => void
+  bloco: Bloco;
+  onDetalhes: () => void;
 }) {
-  const abertas = bloco.itens.filter((x) => x.situacao !== 'Resolvido')
-  const faltam = abertas.filter((x) => x.situacao === 'Falta').length
+  const abertas = bloco.itens.filter((x) => x.situacao !== "Resolvido");
+  const faltam = abertas.filter((x) => x.situacao === "Falta").length;
   const aguardando = abertas.filter(
-    (x) => x.situacao === 'Aguardando resposta',
-  ).length
-  const primeira = abertas[0]
-  const deQuem = pessoasDoBloco(bloco.itens)
+    (x) => x.situacao === "Aguardando resposta",
+  ).length;
+  const primeira = abertas[0];
+  const deQuem = pessoasDoBloco(bloco.itens);
   const resumo =
     abertas.length === 0
-      ? 'Tudo resolvido'
-      : `${faltam} para fazer · ${aguardando} aguardando`
+      ? "Tudo resolvido"
+      : [
+          faltam > 0 ? `${faltam} para fazer` : "",
+          aguardando > 0 ? `${aguardando} aguardando` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
   return (
     <li
       className={cn(
-        'relative rounded-2xl border border-l-4 bg-card p-4 pr-20 shadow-xs',
+        "relative rounded-2xl border border-l-4 bg-card p-4 pr-20 shadow-xs",
         corFaixa(deQuem),
       )}
     >
       <PessoaBadge deQuem={deQuem} />
-      <h3 className="mt-2 text-lg leading-snug font-semibold md:text-xl">
-        {semNumero(bloco.nome)}
-      </h3>
+      <TituloDoisPontos texto={semNumero(bloco.nome)} />
       <p className="mt-1 text-base font-medium text-muted-foreground md:text-lg">
         {resumo}
       </p>
@@ -229,32 +258,32 @@ function CardBloco({
         <InfoIcon className="size-8" />
       </Button>
     </li>
-  )
+  );
 }
 
 function Pendencias() {
   const [aberto, setAberto] = useState<{ lista: string; bloco: string } | null>(
     null,
-  )
-  const { itens, lembretes: todosLembretes } = Route.useLoaderData()
-  const pessoa = usePessoa()
-  const lembretes = todosLembretes.filter((a) => combina(a.deQuem, pessoa))
-  const [verResolvidos, setVerResolvidos] = useState(false)
-  const daPessoa = itens.filter((x) => combina(x.deQuem, pessoa))
-  const faltam = daPessoa.filter((x) => x.situacao === 'Falta').length
+  );
+  const { itens, lembretes: todosLembretes } = Route.useLoaderData();
+  const pessoa = usePessoa();
+  const lembretes = todosLembretes.filter((a) => combina(a.deQuem, pessoa));
+  const [verResolvidos, setVerResolvidos] = useState(false);
+  const daPessoa = itens.filter((x) => combina(x.deQuem, pessoa));
+  const faltam = daPessoa.filter((x) => x.situacao === "Falta").length;
   const aguardando = daPessoa.filter(
-    (x) => x.situacao === 'Aguardando resposta',
-  ).length
-  const resolvidos = daPessoa.filter((x) => x.situacao === 'Resolvido').length
+    (x) => x.situacao === "Aguardando resposta",
+  ).length;
+  const resolvidos = daPessoa.filter((x) => x.situacao === "Resolvido").length;
   const visiveis = verResolvidos
     ? daPessoa
-    : daPessoa.filter((x) => x.situacao !== 'Resolvido')
-  const listas = agrupar(visiveis)
+    : daPessoa.filter((x) => x.situacao !== "Resolvido");
+  const listas = agrupar(visiveis);
   const blocoAberto = aberto
     ? listas
         .find((l) => l.nome === aberto.lista)
         ?.blocos.find((b) => b.nome === aberto.bloco)
-    : undefined
+    : undefined;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -267,33 +296,37 @@ function Pendencias() {
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={cn(
-            'rounded-full px-3 py-1 text-sm font-medium',
+            "rounded-full px-3 py-1 text-sm font-medium",
             TONS.neutro,
           )}
         >
           {faltam} para fazer
         </span>
-        <span
-          className={cn(
-            'rounded-full px-3 py-1 text-sm font-medium',
-            TONS.aviso,
-          )}
-        >
-          {aguardando} aguardando resposta
-        </span>
-        <button
-          type="button"
-          aria-pressed={verResolvidos}
-          onClick={() => setVerResolvidos((v) => !v)}
-          className={cn(
-            'rounded-full px-3 py-1 text-sm font-medium transition',
-            verResolvidos ? TONS.okForte : TONS.ok,
-          )}
-        >
-          {verResolvidos
-            ? `Esconder os ${resolvidos} resolvidos`
-            : `Ver os ${resolvidos} resolvidos`}
-        </button>
+        {aguardando > 0 ? (
+          <span
+            className={cn(
+              "rounded-full px-3 py-1 text-sm font-medium",
+              TONS.aviso,
+            )}
+          >
+            {aguardando} aguardando resposta
+          </span>
+        ) : null}
+        {resolvidos > 0 ? (
+          <button
+            type="button"
+            aria-pressed={verResolvidos}
+            onClick={() => setVerResolvidos((v) => !v)}
+            className={cn(
+              "rounded-full px-3 py-1 text-sm font-medium transition",
+              verResolvidos ? TONS.okForte : TONS.ok,
+            )}
+          >
+            {verResolvidos
+              ? `Esconder os ${resolvidos} resolvidos`
+              : `Ver os ${resolvidos} resolvidos`}
+          </button>
+        ) : null}
       </div>
       {lembretes.length > 0 ? (
         <section className="space-y-3">
@@ -303,26 +336,19 @@ function Pendencias() {
               <li
                 key={l.id}
                 className={cn(
-                  'flex items-start gap-3 rounded-2xl border border-l-4 bg-card p-4 shadow-xs',
+                  "flex items-start gap-3 rounded-2xl border border-l-4 bg-card p-4 shadow-xs min-[400px]:gap-4",
                   corFaixa(l.deQuem),
                 )}
               >
-                <span
-                  className={cn(
-                    'flex size-11 shrink-0 items-center justify-center rounded-xl',
-                    TONS.aviso,
-                  )}
-                >
-                  <BellIcon className="size-5" />
-                </span>
+                <BolinhaData
+                  dia={l.dia}
+                  mes={l.mes}
+                  quando={l.quando}
+                  hora={l.diaInteiro ? "" : l.hora}
+                  className="bg-amber-100 text-amber-950"
+                />
                 <div className="min-w-0 space-y-1">
-                  <p className="text-lg leading-snug font-semibold">
-                    {l.compromisso}
-                  </p>
-                  <p className="text-base text-muted-foreground">
-                    {l.dataLonga}
-                    {l.hora ? ` às ${horaCurta(l.hora)}` : ''}
-                  </p>
+                  <TituloDoisPontos texto={l.compromisso} separador=" – " />
                   {l.preparo ? <p className="text-base">{l.preparo}</p> : null}
                 </div>
               </li>
@@ -341,7 +367,7 @@ function Pendencias() {
                 .filter(
                   (b) =>
                     verResolvidos ||
-                    b.itens.some((x) => x.situacao !== 'Resolvido'),
+                    b.itens.some((x) => x.situacao !== "Resolvido"),
                 )
                 .map((b) => (
                   <CardBloco
@@ -359,18 +385,18 @@ function Pendencias() {
       <Dialog
         open={blocoAberto !== undefined}
         onOpenChange={(o) => {
-          if (!o) setAberto(null)
+          if (!o) setAberto(null);
         }}
       >
         <DialogContent className="max-h-[90vh] overflow-y-auto bg-background sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-xl leading-snug md:text-2xl">
-              {blocoAberto ? semNumero(blocoAberto.nome) : ''}
+              {blocoAberto ? semNumero(blocoAberto.nome) : ""}
             </DialogTitle>
           </DialogHeader>
           {blocoAberto ? <ItensDoBloco itens={blocoAberto.itens} /> : null}
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
