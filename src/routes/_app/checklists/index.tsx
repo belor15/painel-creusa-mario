@@ -18,7 +18,7 @@ import {
   listChecklists,
   marcarItem,
 } from "#/lib/painel.ts";
-import { combina, corFaixa } from "#/lib/pessoa.ts";
+import { combina } from "#/lib/pessoa.ts";
 import { usePessoa } from "#/lib/use-pessoa.ts";
 import { Button } from "#/components/ui/button.tsx";
 import {
@@ -31,7 +31,20 @@ import {
 import { cn } from "#/lib/utils.ts";
 import { BolinhaData, corForte } from "#/components/compromisso.tsx";
 
-const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MESES_CURTOS = [
+  "jan",
+  "fev",
+  "mar",
+  "abr",
+  "mai",
+  "jun",
+  "jul",
+  "ago",
+  "set",
+  "out",
+  "nov",
+  "dez",
+];
 
 export const Route = createFileRoute("/_app/checklists/")({
   validateSearch: (s: Record<string, unknown>): { lista?: string } => ({
@@ -202,7 +215,9 @@ function Checklists() {
                   {l.dataISO ? (
                     <BolinhaData
                       dia={l.dataISO.slice(8, 10)}
-                      mes={MESES_CURTOS[Number(l.dataISO.slice(5, 7)) - 1] ?? ""}
+                      mes={
+                        MESES_CURTOS[Number(l.dataISO.slice(5, 7)) - 1] ?? ""
+                      }
                       quando={`${l.dataISO}T12:00:00-03:00`}
                       hora=""
                     />
@@ -267,51 +282,58 @@ function Checklists() {
                     ))}
                 </div>
               ) : null}
-              <section
-                className={cn(
-                  "rounded-2xl border border-l-4 bg-card p-4 shadow-xs md:p-6",
-                  corFaixa(l.deQuem),
-                )}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <PessoaBadge deQuem={l.deQuem} />
-                    {l.dataISO ? (
-                      <p className="text-base font-semibold text-primary">
-                        {dataDaLista(l.dataISO)}
+              <section className="overflow-hidden rounded-3xl border bg-card shadow-xs">
+                <div className={cn("p-4 md:p-6", corForte(l.deQuem))}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <PessoaBadge deQuem={l.deQuem} />
+                      {l.dataISO ? (
+                        <p className="text-base font-semibold opacity-90">
+                          {dataDaLista(l.dataISO)}
+                        </p>
+                      ) : null}
+                      {l.dataISO ? (
+                        <h2 className="text-xl leading-snug font-bold">
+                          {l.titulo}
+                        </h2>
+                      ) : (
+                        <>
+                          <h2 className="text-xl leading-snug font-bold tracking-wide uppercase">
+                            Checklist básico
+                          </h2>
+                          <p className="text-base font-medium">
+                            Checklist para qualquer saída
+                          </p>
+                        </>
+                      )}
+                      <p className="font-medium opacity-90">
+                        {prontos} de {todos.length} prontos
                       </p>
+                    </div>
+                    {prontos > 0 ? (
+                      <Button
+                        size="lg"
+                        className="h-11 border-0 bg-white px-4 text-base text-slate-900 hover:bg-white/90"
+                        onClick={() => void recomecar(l)}
+                      >
+                        <RotateCcwIcon />
+                        Desmarcar tudo
+                      </Button>
                     ) : null}
-                    <h2 className="text-xl leading-snug font-semibold">
-                      {l.titulo}
-                    </h2>
-                    <p className="text-muted-foreground">
-                      {prontos} de {todos.length} prontos
-                    </p>
                   </div>
-                  {prontos > 0 ? (
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="h-11 px-4 text-base"
-                      onClick={() => void recomecar(l)}
-                    >
-                      <RotateCcwIcon />
-                      Desmarcar tudo
-                    </Button>
-                  ) : null}
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/40">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all",
+                        "bg-white",
+                      )}
+                      style={{
+                        width: `${todos.length ? (prontos / todos.length) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className={cn(
-                      "h-full rounded-full transition-all",
-                      TONS.barra,
-                    )}
-                    style={{
-                      width: `${todos.length ? (prontos / todos.length) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
-                <div className="mt-4 space-y-5">
+                <div className="space-y-5 p-4 md:p-6">
                   {l.partes.map((p) => (
                     <div key={p.nome} className="space-y-2">
                       <h3 className="text-base font-semibold text-primary">
