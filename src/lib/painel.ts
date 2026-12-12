@@ -603,9 +603,15 @@ const internacao = { aba: 'Internação', fields: {
     onde: 'Onde está',
     visita: 'Horário de visita',
     agora: 'Internado agora',
+    cafe: 'Café do acompanhante',
+    almoco: 'Almoço do acompanhante',
+    jantar: 'Jantar do acompanhante',
   } } as const
 
-export type Internacao = { id: string; deQuem: string; hospital: string; onde: string; visita: string }
+export type Internacao = {
+  id: string; deQuem: string; hospital: string; onde: string; visita: string
+  refeicoes: { nome: string; horario: string }[]
+}
 
 export const listInternacoes = async (): Promise<Array<Internacao>> => {
   const res = await listar(internacao)
@@ -617,5 +623,14 @@ export const listInternacoes = async (): Promise<Array<Internacao>> => {
       hospital: texto(r.fields.hospital),
       onde: texto(r.fields.onde),
       visita: texto(r.fields.visita),
+      refeicoes: (
+        [
+          ['Café', r.fields.cafe],
+          ['Almoço', r.fields.almoco],
+          ['Jantar', r.fields.jantar],
+        ] as const
+      )
+        .map(([nome, v]) => ({ nome, horario: texto(v) }))
+        .filter((x) => x.horario !== ''),
     }))
 }

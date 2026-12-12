@@ -2,7 +2,6 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   CalendarDaysIcon,
   ClipboardCheckIcon,
-  HospitalIcon,
   FileTextIcon,
   FlaskConicalIcon,
   ListTodoIcon,
@@ -33,6 +32,7 @@ import {
   corForte,
 } from "#/components/compromisso.tsx";
 import { cn } from "#/lib/utils.ts";
+import { CartaoInternacao } from "#/components/internacao.tsx";
 
 export const Route = createFileRoute("/_app/")({
   loader: async () => {
@@ -217,26 +217,9 @@ function Inicio() {
       </div>
 
       {internados.map((i) => (
-        <div
-          key={i.id}
-          className="rounded-3xl bg-[oklch(0.55_0.2_25)] px-4 py-3 text-white shadow-sm md:px-6 md:py-4"
-        >
-          <p className="flex items-center gap-1.5 text-sm font-semibold tracking-wide uppercase opacity-90">
-            <HospitalIcon className="size-4" />
-            Internação · {i.deQuem}
-          </p>
-          <p className="mt-1 text-xl leading-snug font-bold md:text-2xl">
-            {i.hospital}
-          </p>
-          <p className="flex flex-wrap gap-x-4 text-lg leading-snug">
-            {i.onde ? <span className="font-semibold">{i.onde}</span> : null}
-            {i.visita ? (
-              <span>
-                <span className="font-semibold">Visita</span> {i.visita}
-              </span>
-            ) : null}
-          </p>
-        </div>
+        <Link key={i.id} to="/internacao" search={true} className="block">
+          <CartaoInternacao i={i} />
+        </Link>
       ))}
 
       {proximo ? (

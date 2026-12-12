@@ -17,6 +17,7 @@ import { Route as AppChecklistsIndexRouteImport } from './routes/_app/checklists
 import { Route as AppContatosIndexRouteImport } from './routes/_app/contatos/index'
 import { Route as AppDuvidasIndexRouteImport } from './routes/_app/duvidas/index'
 import { Route as AppExamesIndexRouteImport } from './routes/_app/exames/index'
+import { Route as AppInternacaoIndexRouteImport } from './routes/_app/internacao/index'
 import { Route as AppPendenciasIndexRouteImport } from './routes/_app/pendencias/index'
 import { Route as AppRelatoriosIndexRouteImport } from './routes/_app/relatorios/index'
 import { Route as AppRemediosIndexRouteImport } from './routes/_app/remedios/index'
@@ -60,6 +61,11 @@ const AppExamesIndexRoute = AppExamesIndexRouteImport.update({
   path: '/exames/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInternacaoIndexRoute = AppInternacaoIndexRouteImport.update({
+  id: '/internacao/',
+  path: '/internacao/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPendenciasIndexRoute = AppPendenciasIndexRouteImport.update({
   id: '/pendencias/',
   path: '/pendencias/',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/contatos/': typeof AppContatosIndexRoute
   '/duvidas/': typeof AppDuvidasIndexRoute
   '/exames/': typeof AppExamesIndexRoute
+  '/internacao/': typeof AppInternacaoIndexRoute
   '/pendencias/': typeof AppPendenciasIndexRoute
   '/relatorios/': typeof AppRelatoriosIndexRoute
   '/remedios/': typeof AppRemediosIndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/contatos': typeof AppContatosIndexRoute
   '/duvidas': typeof AppDuvidasIndexRoute
   '/exames': typeof AppExamesIndexRoute
+  '/internacao': typeof AppInternacaoIndexRoute
   '/pendencias': typeof AppPendenciasIndexRoute
   '/relatorios': typeof AppRelatoriosIndexRoute
   '/remedios': typeof AppRemediosIndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/_app/contatos/': typeof AppContatosIndexRoute
   '/_app/duvidas/': typeof AppDuvidasIndexRoute
   '/_app/exames/': typeof AppExamesIndexRoute
+  '/_app/internacao/': typeof AppInternacaoIndexRoute
   '/_app/pendencias/': typeof AppPendenciasIndexRoute
   '/_app/relatorios/': typeof AppRelatoriosIndexRoute
   '/_app/remedios/': typeof AppRemediosIndexRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/contatos/'
     | '/duvidas/'
     | '/exames/'
+    | '/internacao/'
     | '/pendencias/'
     | '/relatorios/'
     | '/remedios/'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/contatos'
     | '/duvidas'
     | '/exames'
+    | '/internacao'
     | '/pendencias'
     | '/relatorios'
     | '/remedios'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/_app/contatos/'
     | '/_app/duvidas/'
     | '/_app/exames/'
+    | '/_app/internacao/'
     | '/_app/pendencias/'
     | '/_app/relatorios/'
     | '/_app/remedios/'
@@ -217,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppExamesIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/internacao/': {
+      id: '/_app/internacao/'
+      path: '/internacao'
+      fullPath: '/internacao/'
+      preLoaderRoute: typeof AppInternacaoIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/pendencias/': {
       id: '/_app/pendencias/'
       path: '/pendencias'
@@ -248,6 +267,7 @@ interface AppRouteChildren {
   AppContatosIndexRoute: typeof AppContatosIndexRoute
   AppDuvidasIndexRoute: typeof AppDuvidasIndexRoute
   AppExamesIndexRoute: typeof AppExamesIndexRoute
+  AppInternacaoIndexRoute: typeof AppInternacaoIndexRoute
   AppPendenciasIndexRoute: typeof AppPendenciasIndexRoute
   AppRelatoriosIndexRoute: typeof AppRelatoriosIndexRoute
   AppRemediosIndexRoute: typeof AppRemediosIndexRoute
@@ -260,6 +280,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppContatosIndexRoute: AppContatosIndexRoute,
   AppDuvidasIndexRoute: AppDuvidasIndexRoute,
   AppExamesIndexRoute: AppExamesIndexRoute,
+  AppInternacaoIndexRoute: AppInternacaoIndexRoute,
   AppPendenciasIndexRoute: AppPendenciasIndexRoute,
   AppRelatoriosIndexRoute: AppRelatoriosIndexRoute,
   AppRemediosIndexRoute: AppRemediosIndexRoute,
