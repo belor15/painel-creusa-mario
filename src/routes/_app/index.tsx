@@ -84,6 +84,7 @@ type Cartao = {
     | "/contatos";
   titulo: string;
   resumo: string;
+  resumo2?: string;
   icon: LucideIcon;
   cor: string;
 };
@@ -127,15 +128,21 @@ function Inicio() {
       to: "/agenda",
       titulo: "Agenda",
       resumo: proximos.length
-        ? qtd(proximos.length, "compromisso marcado", "compromissos marcados")
+        ? qtd(proximos.length, "compromisso", "compromissos")
         : "Nada marcado",
+      resumo2: proximos.length
+        ? proximos.length === 1
+          ? "marcado"
+          : "marcados"
+        : undefined,
       icon: CalendarDaysIcon,
       cor: CORES.agenda,
     },
     {
       to: "/pendencias",
       titulo: "Pendências",
-      resumo: `${qtd(faltam, "item", "itens")} para fazer${aguardando ? ` · ${aguardando} aguardando` : ""}`,
+      resumo: qtd(faltam, "item pendente", "itens pendentes"),
+      resumo2: aguardando ? `${aguardando} aguardando` : undefined,
       icon: ListTodoIcon,
       cor: CORES.pendencias,
     },
@@ -143,8 +150,9 @@ function Inicio() {
       to: "/exames",
       titulo: "Exames",
       resumo: semResultado
-        ? qtd(semResultado, "aguardando resultado", "aguardando resultado")
+        ? qtd(semResultado, "exame", "exames")
         : "Todos com resultado",
+      resumo2: semResultado ? "sem resultado" : undefined,
       icon: FlaskConicalIcon,
       cor: CORES.exames,
     },
@@ -165,7 +173,7 @@ function Inicio() {
     {
       to: "/duvidas",
       titulo: "Dúvidas para as consultas",
-      resumo: duv ? qtd(duv, "pergunta", "perguntas") : "Nenhuma por enquanto",
+      resumo: duv ? qtd(duv, "pergunta", "perguntas") : "Nenhuma ainda",
       icon: MessagesSquareIcon,
       cor: CORES.duvidas,
     },
@@ -280,7 +288,12 @@ function Inicio() {
             <span className="text-lg leading-tight font-semibold">
               {c.titulo}
             </span>
-            <span className="text-sm text-muted-foreground">{c.resumo}</span>
+            <span className="text-sm leading-snug text-muted-foreground">
+              <span className="block whitespace-nowrap">{c.resumo}</span>
+              {c.resumo2 ? (
+                <span className="block">{c.resumo2}</span>
+              ) : null}
+            </span>
           </Link>
         ))}
       </div>
