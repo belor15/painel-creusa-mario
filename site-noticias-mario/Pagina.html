@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --verm: #c8242f; --fundo: #fbfaf7; --texto: #1f2a2c; --cinza: #5d6668; --borda: #e6e2da; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 18px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 16px 120px; }
+  .card { background: var(--verm); color: #fff; border-radius: 24px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .card .rot { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .9; }
+  .card .hosp { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .card .linha { font-size: 18px; display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .card b { font-weight: 700; }
+  .dia { margin-top: 26px; }
+  .dia h2 { font-size: 20px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px; }
+  .dia h2 small { font-size: 15px; font-weight: 600; color: var(--verm); }
+  .not { background: #fff; border: 1px solid var(--borda); border-radius: 20px; padding: 12px 16px; margin-bottom: 10px; }
+  .topo { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .hora { font-weight: 700; }
+  .tag { background: #fde3e3; color: #7d1a1f; border-radius: 999px; padding: 1px 10px; font-size: 15px; font-weight: 600; }
+  .bol { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+  .verde { background: #2fb35c; } .amarelo { background: #f2c230; } .vermelho { background: #e03b3b; }
+  .comeu { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+  .txt { white-space: pre-wrap; }
+  .vazio { text-align: center; color: var(--cinza); margin-top: 30px; }
+  .mais { display: block; width: 100%; margin-top: 16px; padding: 12px; border-radius: 999px; border: 2px solid var(--borda); background: #fff; font: inherit; font-weight: 600; }
+  .corr { margin-left: auto; background: none; border: 0; color: var(--cinza); font: inherit; font-size: 15px; }
+  /* Escrever (só a Nanda) */
+  .btn { border: 0; border-radius: 999px; padding: 14px; font: inherit; font-weight: 700; }
+  .btn.v { background: var(--verm); color: #fff; } .btn.c { background: #efece6; color: var(--texto); }
+  .fixo { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px max(16px, env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+  .fixo .btn { width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,.2); font-size: 19px; }
+  .veu { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: flex-end; justify-content: center; }
+  .folha { background: var(--fundo); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; border-radius: 26px 26px 0 0; padding: 20px 18px max(22px, env(safe-area-inset-bottom)); }
+  .folha h3 { margin: 0 0 6px; font-size: 21px; }
+  .quando { display: flex; gap: 8px; align-items: center; color: var(--cinza); margin-bottom: 14px; flex-wrap: wrap; }
+  .quando input { font: inherit; font-weight: 700; border: 2px solid var(--borda); border-radius: 12px; padding: 4px 8px; background: #fff; color: var(--texto); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 2px solid var(--borda); background: #fff; border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 17px; font-weight: 600; color: var(--texto); }
+  .chip.on, .opc.on { border-color: var(--verm); background: #fdeeee; }
+  .rotulo { font-weight: 600; margin: 16px 0 8px; }
+  .opc { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 2px solid var(--borda); background: #fff; border-radius: 18px; padding: 12px 14px; margin-bottom: 8px; font: inherit; color: var(--texto); }
+  textarea { width: 100%; margin-top: 14px; border: 2px solid var(--borda); border-radius: 16px; padding: 12px; font: inherit; min-height: 130px; }
+  .acoes { display: flex; gap: 10px; margin-top: 16px; } .acoes .btn { flex: 1; }
+  .tirar { display: block; width: 100%; margin-top: 10px; background: none; border: 0; color: var(--verm); font: inherit; font-weight: 600; padding: 8px; }
+  .erro { color: var(--verm); font-weight: 600; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="veu" id="veu"><div class="folha" id="folha"></div></div>
+<script>
+var DADOS = <?!= dadosJson ?>;
+var ESCREVE = <?!= escreve ? 'true' : 'false' ?>;
+var CHAVE = '<?= chave ?>';
+var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+var COMO = { 'Comeu tudo': ['verde', 'Mário comeu toda a refeição.'], 'Comeu parte': ['amarelo', 'Mário comeu a refeição parcialmente.'], 'Recusou': ['vermelho', 'Mário recusou a refeição.'] };
+var REFEICOES = ['Café da manhã', 'Almoço', 'Lanche', 'Jantar', 'Ceia'];
+var TIPOS = ['Refeição', 'Fisioterapia', 'Avaliação médica', 'Recado'];
+var verTudo = false;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function iso(br) { var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(br || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+function hojeIso() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()); }
+function agoraHora() { return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); }
+function somar(i, n) { var d = new Date(i + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function hora(h) { var m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? (m[1].length < 2 ? '0' : '') + m[1] + ':' + m[2] : h; }
+
+function desenhar() {
+  var h = '';
+  var c = DADOS.card;
+  if (c) {
+    h += '<div class="card"><div class="rot">🏥 Internação · Mário</div><div class="hosp">' + esc(c.hospital) + '</div><div class="linha">' +
+      (c.onde ? '<b>' + esc(c.onde) + '</b>' : '') + (c.visita ? '<span><b>Visita</b> ' + esc(c.visita) + '</span>' : '') + '</div></div>';
+  } else {
+    h += '<div class="card"><div class="hosp">Mário não está internado no momento.</div></div>';
+  }
+  var hoje = hojeIso(), dias = {}, ordem = [];
+  DADOS.noticias.forEach(function (n) { var d = iso(n.data); if (!d) return; if (!dias[d]) { dias[d] = []; ordem.push(d); } dias[d].push(n); });
+  ordem.sort().reverse();
+  if (!ordem.length) h += '<p class="vazio">Ainda sem notícias.</p>';
+  var mostrar = verTudo ? ordem : ordem.slice(0, 3);
+  mostrar.forEach(function (d) {
+    var dt = new Date(d + 'T12:00:00Z');
+    var rel = d === hoje ? 'Hoje' : d === somar(hoje, -1) ? 'Ontem' : '';
+    h += '<section class="dia"><h2>' + DIAS[dt.getUTCDay()].replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + dt.getUTCDate() + ' de ' + MESES[dt.getUTCMonth()] + (rel ? ' <small>' + rel + '</small>' : '') + '</h2>';
+    dias[d].sort(function (a, b) { return hora(a.hora).localeCompare(hora(b.hora)); }).forEach(function (n) {
+      var tag = n.tipo === 'Refeição' ? (n.refeicao || 'Refeição') : n.tipo;
+      h += '<div class="not"><div class="topo"><span class="hora">' + esc(hora(n.hora)) + '</span><span class="tag">' + esc(tag) + '</span>' +
+        (ESCREVE ? '<button class="corr" onclick="abrir(' + n.id + ')">✏️ Corrigir</button>' : '') + '</div>';
+      var cm = n.tipo === 'Refeição' ? COMO[n.como] : null;
+      if (cm) h += '<div class="comeu"><span class="bol ' + cm[0] + '"></span>' + cm[1] + '</div>';
+      if (n.texto) h += '<div class="txt">' + esc(n.texto) + '</div>';
+      h += '</div>';
+    });
+    h += '</section>';
+  });
+  if (!verTudo && ordem.length > 3) h += '<button class="mais" onclick="verTudo=true;desenhar()">Ver dias anteriores</button>';
+  if (ESCREVE) h += '<div class="fixo"><button class="btn v" onclick="abrir(0)">＋ Escrever notícia</button></div>';
+  document.getElementById('app').innerHTML = h;
+}
+
+// ---------- Escrever (só aparece no link da Nanda) ----------
+var F = null;
+function refDaHora(hh) { var n = +hh.slice(0, 2); return n < 10 ? 'Café da manhã' : n < 15 ? 'Almoço' : n < 18 ? 'Lanche' : n < 22 ? 'Jantar' : 'Ceia'; }
+function abrir(id) {
+  var n = DADOS.noticias.filter(function (x) { return x.id === id; })[0];
+  var agora = agoraHora();
+  F = n ? { linha: n.id, data: n.data, hora: hora(n.hora), tipo: n.tipo, refeicao: n.refeicao, como: n.como, texto: n.texto, tirar: false }
+        : { linha: 0, data: hojeIso().split('-').reverse().join('/'), hora: agora, tipo: 'Refeição', refeicao: refDaHora(agora), como: '', texto: '', tirar: false };
+  folha(); document.getElementById('veu').style.display = 'flex';
+}
+function fechar() { document.getElementById('veu').style.display = 'none'; F = null; }
+function folha(erro) {
+  var r = F.tipo === 'Refeição';
+  var h = '<h3>' + (F.linha ? 'Corrigir notícia' : 'Nova notícia') + '</h3>' +
+    '<div class="quando"><span>' + esc(F.data.slice(0, 5)) + ' às</span><input type="time" value="' + esc(F.hora) + '" onchange="F.hora=this.value"></div>' +
+    '<div class="chips">' + TIPOS.map(function (t) { return '<button class="chip' + (F.tipo === t ? ' on' : '') + '" onclick="F.tipo=\'' + t + '\';folha()">' + t + '</button>'; }).join('') + '</div>';
+  if (r) {
+    h += '<div class="rotulo">Qual refeição?</div><div class="chips">' + REFEICOES.map(function (x) { return '<button class="chip' + (F.refeicao === x ? ' on' : '') + '" onclick="F.refeicao=\'' + x + '\';folha()">' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="rotulo">Como ele comeu?</div>' + Object.keys(COMO).map(function (k) { return '<button class="opc' + (F.como === k ? ' on' : '') + '" onclick="F.como=\'' + k + '\';folha()"><span class="bol ' + COMO[k][0] + '"></span>' + COMO[k][1] + '</button>'; }).join('');
+  } else {
+    h += '<textarea oninput="F.texto=this.value" placeholder="' + (F.tipo === 'Fisioterapia' ? 'O que a fisioterapeuta fez ou disse?' : F.tipo === 'Avaliação médica' ? 'O que o médico avaliou?' : 'Recado para os amigos') + '">' + esc(F.texto) + '</textarea>';
+  }
+  if (erro) h += '<p class="erro">' + esc(erro) + '</p>';
+  h += '<div class="acoes"><button class="btn c" onclick="fechar()">Cancelar</button><button class="btn v" id="salvar" onclick="salvar(false)">Salvar</button></div>';
+  if (F.linha) h += F.tirar
+    ? '<p>Tirar esta notícia da página? Ela continua guardada na planilha.</p><div class="acoes"><button class="btn c" onclick="F.tirar=false;folha()">Não</button><button class="btn v" onclick="salvar(true)">Sim, tirar</button></div>'
+    : '<button class="tirar" onclick="F.tirar=true;folha()">Tirar da página</button>';
+  document.getElementById('folha').innerHTML = h;
+}
+function salvar(fora) {
+  if (!fora && F.tipo === 'Refeição' && !F.como) return folha('Toque em uma das bolinhas.');
+  if (!fora && F.tipo !== 'Refeição' && !String(F.texto).trim()) return folha('Escreva a notícia.');
+  var b = document.getElementById('salvar'); if (b) { b.disabled = true; b.textContent = 'Salvando…'; }
+  google.script.run
+    .withSuccessHandler(function (d) { DADOS = d; fechar(); desenhar(); })
+    .withFailureHandler(function () { folha('Não consegui salvar. Confira a internet e tente de novo.'); })
+    .noticiar(CHAVE, { linha: F.linha, data: F.data, hora: F.hora, tipo: F.tipo, refeicao: F.refeicao, como: F.como, texto: F.texto, fora: fora });
+}
+document.getElementById('veu').addEventListener('click', function (e) { if (e.target.id === 'veu') fechar(); });
+desenhar();
+</script>
+</body>
+</html>
