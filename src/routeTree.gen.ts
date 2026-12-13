@@ -21,6 +21,7 @@ import { Route as AppInternacaoIndexRouteImport } from './routes/_app/internacao
 import { Route as AppPendenciasIndexRouteImport } from './routes/_app/pendencias/index'
 import { Route as AppRelatoriosIndexRouteImport } from './routes/_app/relatorios/index'
 import { Route as AppRemediosIndexRouteImport } from './routes/_app/remedios/index'
+import { Route as AppInternacaoDiarioIndexRouteImport } from './routes/_app/internacao/diario/index'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -81,6 +82,12 @@ const AppRemediosIndexRoute = AppRemediosIndexRouteImport.update({
   path: '/remedios/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInternacaoDiarioIndexRoute =
+  AppInternacaoDiarioIndexRouteImport.update({
+    id: '/internacao/diario/',
+    path: '/internacao/diario/',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/pendencias/': typeof AppPendenciasIndexRoute
   '/relatorios/': typeof AppRelatoriosIndexRoute
   '/remedios/': typeof AppRemediosIndexRoute
+  '/internacao/diario/': typeof AppInternacaoDiarioIndexRoute
 }
 export interface FileRoutesByTo {
   '/sem-acesso': typeof SemAcessoRoute
@@ -107,6 +115,7 @@ export interface FileRoutesByTo {
   '/pendencias': typeof AppPendenciasIndexRoute
   '/relatorios': typeof AppRelatoriosIndexRoute
   '/remedios': typeof AppRemediosIndexRoute
+  '/internacao/diario': typeof AppInternacaoDiarioIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,6 +131,7 @@ export interface FileRoutesById {
   '/_app/pendencias/': typeof AppPendenciasIndexRoute
   '/_app/relatorios/': typeof AppRelatoriosIndexRoute
   '/_app/remedios/': typeof AppRemediosIndexRoute
+  '/_app/internacao/diario/': typeof AppInternacaoDiarioIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/pendencias/'
     | '/relatorios/'
     | '/remedios/'
+    | '/internacao/diario/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sem-acesso'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/pendencias'
     | '/relatorios'
     | '/remedios'
+    | '/internacao/diario'
   id:
     | '__root__'
     | '/_app'
@@ -164,6 +176,7 @@ export interface FileRouteTypes {
     | '/_app/pendencias/'
     | '/_app/relatorios/'
     | '/_app/remedios/'
+    | '/_app/internacao/diario/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRemediosIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/internacao/diario/': {
+      id: '/_app/internacao/diario/'
+      path: '/internacao/diario'
+      fullPath: '/internacao/diario/'
+      preLoaderRoute: typeof AppInternacaoDiarioIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -271,6 +291,7 @@ interface AppRouteChildren {
   AppPendenciasIndexRoute: typeof AppPendenciasIndexRoute
   AppRelatoriosIndexRoute: typeof AppRelatoriosIndexRoute
   AppRemediosIndexRoute: typeof AppRemediosIndexRoute
+  AppInternacaoDiarioIndexRoute: typeof AppInternacaoDiarioIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -284,6 +305,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPendenciasIndexRoute: AppPendenciasIndexRoute,
   AppRelatoriosIndexRoute: AppRelatoriosIndexRoute,
   AppRemediosIndexRoute: AppRemediosIndexRoute,
+  AppInternacaoDiarioIndexRoute: AppInternacaoDiarioIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

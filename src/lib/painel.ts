@@ -634,3 +634,72 @@ export const listInternacoes = async (): Promise<Array<Internacao>> => {
         .filter((x) => x.horario !== ''),
     }))
 }
+
+// ---------- Diário da Internação ----------
+// Aba "Diário da Internação": uma linha por anotação da Nanda ou do Erick.
+// Data (dd/mm/aaaa), Hora (HH:MM), Anotação, Quem escreveu, De quem é, Escrito em.
+
+const diario = { aba: 'Diário da Internação', fields: {
+    data: 'Data',
+    hora: 'Hora',
+    texto: 'Anotação',
+    quem: 'Quem escreveu',
+    deQuem: 'De quem é',
+  } } as const
+
+export type Anotacao = {
+  id: string; dia: string; hora: string; texto: string; quem: string; deQuem: string
+}
+
+/** Nome que aparece no app para quem escreve ("Fernanda" vira "Nanda"). */
+export function nomeAutor(nome: string): string {
+  return nome === 'Fernanda' ? 'Nanda' : nome
+}
+
+/** Só a Nanda e o Erick escrevem no diário. */
+export function podeEscreverDiario(): boolean {
+  const n = meuEmail()
+  return n === 'Fernanda' || n === 'Erick'
+}
+
+export const listDiario = async (): Promise<Array<Anotacao>> => {
+  const res = await listar(diario)
+  return res.records
+    .map((r) => ({
+      id: r.id,
+      dia: paraISO(texto(r.fields.data)),
+      hora: horaCurta(texto(r.fields.hora)),
+      texto: texto(r.fields.texto),
+      quem: nomeAutor(texto(r.fields.quem)),
+      deQuem: texto(r.fields.deQuem),
+    }))
+    .filter((a) => a.dia !== '' && a.texto !== '')
+    .sort((a, b) => (a.dia + a.hora).localeCompare(b.dia + b.hora))
+}
+
+export function hojeISO(): string {
+  return diaISO(new Date())
+}
+
+export function agoraHora(): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date())
+}
+
+export async function anotarDiario(d: {
+  dia: string; hora: string; texto: string; deQuem: string; linha?: string
+}) {
+  await chamar('anotarDiario', {
+    data: dataCurta(d.dia),
+    hora: d.hora,
+    texto: d.texto,
+    deQuem: d.deQuem,
+    linha: d.linha ? Number(d.linha) : undefined,
+  })
+  limparCache()
+  return { ok: true }
+}

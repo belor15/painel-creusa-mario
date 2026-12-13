@@ -1,11 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { HospitalIcon, UtensilsCrossedIcon } from "lucide-react";
-import { listInternacoes } from "#/lib/painel.ts";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ChevronRightIcon, HospitalIcon, NotebookPenIcon, UtensilsCrossedIcon } from "lucide-react";
+import { hojeISO, listDiario, listInternacoes } from "#/lib/painel.ts";
 import { Titulo, Vazio } from "#/components/painel.tsx";
 import { CartaoInternacao } from "#/components/internacao.tsx";
 
 export const Route = createFileRoute("/_app/internacao/")({
-  loader: () => listInternacoes(),
+  loader: async () => {
+    const [internados, diario] = await Promise.all([listInternacoes(), listDiario()]);
+    return { internados, ultima: diario.at(-1) ?? null };
+  },
   component: Internacao,
 });
 
@@ -17,7 +20,13 @@ const hora = (t: string) =>
   );
 
 function Internacao() {
-  const internados = Route.useLoaderData();
+  const { internados, ultima } = Route.useLoaderData();
+  const hoje = hojeISO();
+  const quando = (dia: string) => {
+    if (dia === hoje) return "hoje";
+    const [, m, d] = dia.split("-");
+    return `${d}/${m}`;
+  };
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <Titulo
@@ -32,6 +41,35 @@ function Internacao() {
         internados.map((i) => (
           <section key={i.id} className="space-y-4">
             <CartaoInternacao i={i} seta={false} />
+            <Link
+              to="/internacao/diario"
+              search={(s) => ({ p: s.p })}
+              className="block rounded-3xl border-2 border-[oklch(0.55_0.2_25)] bg-card p-4 shadow-xs md:p-5"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
+                  <NotebookPenIcon className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg leading-snug font-bold whitespace-nowrap min-[400px]:text-xl">
+                    Diário da Internação
+                  </h2>
+                  <p className="text-base leading-snug font-medium text-muted-foreground">
+                    Dia a dia {i.deQuem === "Mário" ? "do pai" : i.deQuem === "Creusa" ? "da mãe" : `de ${i.deQuem}`}
+                  </p>
+                </div>
+                <ChevronRightIcon className="size-6 shrink-0 text-red-700" />
+              </div>
+              {ultima ? (
+                <div className="mt-3 rounded-2xl bg-red-50 px-4 py-2.5 dark:bg-red-950">
+                  <p>
+                    <span className="font-semibold">Último:</span>{" "}
+                    {quando(ultima.dia)}, {ultima.hora} · {ultima.quem}
+                  </p>
+                  <p className="line-clamp-2">{ultima.texto}</p>
+                </div>
+              ) : null}
+            </Link>
             <div className="grid gap-4 md:grid-cols-2">
               {i.refeicoes.length ? (
                 <div className="rounded-3xl border bg-card p-4 shadow-xs md:p-5">
