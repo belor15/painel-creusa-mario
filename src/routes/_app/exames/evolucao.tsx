@@ -142,13 +142,13 @@ function Grafico({ s }: { s: SerieExame }) {
     const el = rolar.current;
     if (el) el.scrollLeft = el.scrollWidth;
   }, [s.chave, caixa]);
-  const passo = 58;
-  const esq = 16;
-  const dir = 28;
+  const passo = 68;
+  const esq = 26;
+  const dir = 42;
   const largura = Math.max(caixa, esq + dir + passo * Math.max(pts.length - 1, 1));
-  const altura = 210;
+  const altura = 228;
   const topo = 26;
-  const base = altura - 40;
+  const base = altura - 58;
 
   const valores = pts.map((p) => p.valor);
   let lo = Math.min(...valores, ...(min !== null ? [min] : []));
@@ -215,6 +215,9 @@ function Grafico({ s }: { s: SerieExame }) {
               </text>
               <text x={cx} y={base + 20} textAnchor="middle" fontSize={13} fill="oklch(0.45 0.02 200)">
                 {dataCurtinha(p.dataISO, comAno && (i === 0 || pts[i - 1]!.dataISO.slice(0, 4) !== p.dataISO.slice(0, 4)))}
+              </text>
+              <text x={cx} y={base + 38} textAnchor="middle" fontSize={12} fontWeight={700} fill="oklch(0.35 0.02 200)">
+                {p.local}
               </text>
             </g>
           );
