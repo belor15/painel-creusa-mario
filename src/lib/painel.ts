@@ -1,6 +1,4 @@
 import { chamar, lerAba, limparCache } from '#/lib/api.ts'
-import { ordenar, tipoValido } from '#/lib/noticias.ts'
-import type { Noticia } from '#/lib/noticias.ts'
 
 // Todos os dados vêm da planilha "Base do Site – Painel Creusa e Mário" (Google Sheets).
 // O registro de quem mexeu vai para a aba Histórico do "Diário do Aplicativo".
@@ -701,62 +699,6 @@ export async function anotarDiario(d: {
     texto: d.texto,
     deQuem: d.deQuem,
     linha: d.linha ? Number(d.linha) : undefined,
-  })
-  limparCache()
-  return { ok: true }
-}
-
-// ---------- Notícias da Internação (página aberta para amigos) ----------
-// Aba "Notícias da Internação": só a Nanda escreve. Data, Hora, Tipo, Refeição,
-// Como comeu, Texto, De quem é, Escrito em, Corrigido em, Fora da página.
-
-const noticiasAba = { aba: 'Notícias da Internação', fields: {
-    data: 'Data',
-    hora: 'Hora',
-    tipo: 'Tipo',
-    refeicao: 'Refeição',
-    como: 'Como comeu',
-    texto: 'Texto',
-    deQuem: 'De quem é',
-    fora: 'Fora da página',
-  } } as const
-
-/** Só a Nanda escreve as notícias para os amigos. */
-export function podeEscreverNoticias(): boolean {
-  return meuEmail() === 'Fernanda'
-}
-
-export const listNoticias = async (): Promise<Array<Noticia>> => {
-  const res = await listar(noticiasAba)
-  return ordenar(
-    res.records
-      .filter((r) => texto(r.fields.fora).toLowerCase() !== 'sim')
-      .map((r) => ({
-        id: r.id,
-        dia: paraISO(texto(r.fields.data)),
-        hora: horaCurta(texto(r.fields.hora)),
-        tipo: tipoValido(texto(r.fields.tipo)),
-        refeicao: texto(r.fields.refeicao),
-        como: texto(r.fields.como),
-        texto: texto(r.fields.texto),
-      })),
-  )
-}
-
-export async function noticiar(d: {
-  dia: string; hora: string; tipo: string; refeicao: string; como: string
-  texto: string; deQuem: string; linha?: string; fora?: boolean
-}) {
-  await chamar('noticiar', {
-    data: dataCurta(d.dia),
-    hora: d.hora,
-    tipo: d.tipo,
-    refeicao: d.refeicao,
-    como: d.como,
-    texto: d.texto,
-    deQuem: d.deQuem,
-    linha: d.linha ? Number(d.linha) : undefined,
-    fora: d.fora === true,
   })
   limparCache()
   return { ok: true }
