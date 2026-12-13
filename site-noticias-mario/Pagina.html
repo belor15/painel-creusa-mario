@@ -43,6 +43,18 @@
   .rotulo { font-weight: 600; margin: 16px 0 8px; }
   .opc { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 2px solid var(--borda); background: #fff; border-radius: 18px; padding: 12px 14px; margin-bottom: 8px; font: inherit; color: var(--texto); }
   textarea { width: 100%; margin-top: 14px; border: 2px solid var(--borda); border-radius: 16px; padding: 12px; font: inherit; min-height: 130px; }
+  /* Uma cor por tipo de notícia */
+  .t-ref { --c: #e8780c; --cl: #ffecd9; --ct: #8a4300; }
+  .t-fis { --c: #2f7fd8; --cl: #e0edfc; --ct: #1d4f8c; }
+  .t-med { --c: #2e9e5b; --cl: #def4e6; --ct: #1f6b3e; }
+  .t-rec { --c: #8e6bc7; --cl: #eee6f9; --ct: #5b3d8f; }
+  .not[class*="t-"] { border-left: 6px solid var(--c); }
+  .not[class*="t-"] .tag { background: var(--cl); color: var(--ct); }
+  .chip[class*="t-"] { background: var(--cl); border-color: var(--cl); color: var(--ct); }
+  .chip[class*="t-"].on { background: var(--c); border-color: var(--c); color: #fff; }
+  .folha[class*="t-"] .chip.sub.on, .folha[class*="t-"] .opc.on { border-color: var(--c); background: var(--cl); }
+  .folha[class*="t-"] .acoes .btn.v { background: var(--c); }
+  .folha[class*="t-"] textarea:focus { outline: none; border-color: var(--c); }
   .acoes { display: flex; gap: 10px; margin-top: 16px; } .acoes .btn { flex: 1; }
   .tirar { display: block; width: 100%; margin-top: 10px; background: none; border: 0; color: var(--verm); font: inherit; font-weight: 600; padding: 8px; }
   .erro { color: var(--verm); font-weight: 600; }
@@ -61,6 +73,7 @@ var COMO = { 'Comeu tudo': ['verde', 'Mário comeu toda a refeição.'], 'Comeu 
 var REFEICOES = ['Café da manhã', 'Almoço', 'Lanche', 'Jantar', 'Ceia'];
 var TIPOS = ['Refeição', 'Fisioterapia', 'Avaliação médica', 'Recado'];
 var verTudo = false;
+var CLASSE = { 'Refeição': 't-ref', 'Fisioterapia': 't-fis', 'Avaliação médica': 't-med', 'Recado': 't-rec' };
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function iso(br) { var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(br || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
@@ -89,7 +102,7 @@ function desenhar() {
     h += '<section class="dia"><h2>' + DIAS[dt.getUTCDay()].replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + dt.getUTCDate() + ' de ' + MESES[dt.getUTCMonth()] + (rel ? ' <small>' + rel + '</small>' : '') + '</h2>';
     dias[d].sort(function (a, b) { return hora(a.hora).localeCompare(hora(b.hora)); }).forEach(function (n) {
       var tag = n.tipo === 'Refeição' ? (n.refeicao || 'Refeição') : n.tipo;
-      h += '<div class="not"><div class="topo"><span class="hora">' + esc(hora(n.hora)) + '</span><span class="tag">' + esc(tag) + '</span>' +
+      h += '<div class="not ' + (CLASSE[n.tipo] || '') + '"><div class="topo"><span class="hora">' + esc(hora(n.hora)) + '</span><span class="tag">' + esc(tag) + '</span>' +
         (ESCREVE ? '<button class="corr" onclick="abrir(' + n.id + ')">✏️ Corrigir</button>' : '') + '</div>';
       var cm = n.tipo === 'Refeição' ? COMO[n.como] : null;
       if (cm) h += '<div class="comeu"><span class="bol ' + cm[0] + '"></span>' + cm[1] + '</div>';
@@ -118,9 +131,9 @@ function folha(erro) {
   var r = F.tipo === 'Refeição';
   var h = '<h3>' + (F.linha ? 'Corrigir notícia' : 'Nova notícia') + '</h3>' +
     '<div class="quando"><span>' + esc(F.data.slice(0, 5)) + ' às</span><input type="time" value="' + esc(F.hora) + '" onchange="F.hora=this.value"></div>' +
-    '<div class="chips">' + TIPOS.map(function (t) { return '<button class="chip' + (F.tipo === t ? ' on' : '') + '" onclick="F.tipo=\'' + t + '\';folha()">' + t + '</button>'; }).join('') + '</div>';
+    '<div class="chips">' + TIPOS.map(function (t) { return '<button class="chip ' + CLASSE[t] + (F.tipo === t ? ' on' : '') + '" onclick="F.tipo=\'' + t + '\';folha()">' + t + '</button>'; }).join('') + '</div>';
   if (r) {
-    h += '<div class="rotulo">Qual refeição?</div><div class="chips">' + REFEICOES.map(function (x) { return '<button class="chip' + (F.refeicao === x ? ' on' : '') + '" onclick="F.refeicao=\'' + x + '\';folha()">' + x + '</button>'; }).join('') + '</div>' +
+    h += '<div class="rotulo">Qual refeição?</div><div class="chips">' + REFEICOES.map(function (x) { return '<button class="chip sub' + (F.refeicao === x ? ' on' : '') + '" onclick="F.refeicao=\'' + x + '\';folha()">' + x + '</button>'; }).join('') + '</div>' +
       '<div class="rotulo">Como ele comeu?</div>' + Object.keys(COMO).map(function (k) { return '<button class="opc' + (F.como === k ? ' on' : '') + '" onclick="F.como=\'' + k + '\';folha()"><span class="bol ' + COMO[k][0] + '"></span>' + COMO[k][1] + '</button>'; }).join('');
   } else {
     h += '<textarea oninput="F.texto=this.value" placeholder="' + (F.tipo === 'Fisioterapia' ? 'O que a fisioterapeuta fez ou disse?' : F.tipo === 'Avaliação médica' ? 'O que o médico avaliou?' : 'Recado para os amigos') + '">' + esc(F.texto) + '</textarea>';
@@ -130,7 +143,7 @@ function folha(erro) {
   if (F.linha) h += F.tirar
     ? '<p>Tirar esta notícia da página? Ela continua guardada na planilha.</p><div class="acoes"><button class="btn c" onclick="F.tirar=false;folha()">Não</button><button class="btn v" onclick="salvar(true)">Sim, tirar</button></div>'
     : '<button class="tirar" onclick="F.tirar=true;folha()">Tirar da página</button>';
-  document.getElementById('folha').innerHTML = h;
+  var fo = document.getElementById('folha'); fo.className = 'folha ' + (CLASSE[F.tipo] || ''); fo.innerHTML = h;
 }
 function salvar(fora) {
   if (!fora && F.tipo === 'Refeição' && !F.como) return folha('Toque em uma das bolinhas.');
