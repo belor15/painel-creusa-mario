@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRightIcon, HospitalIcon, NotebookPenIcon, UtensilsCrossedIcon } from "lucide-react";
-import { hojeISO, listDiario, listInternacoes } from "#/lib/painel.ts";
+import { ChevronRightIcon, HospitalIcon, MegaphoneIcon, NotebookPenIcon, UtensilsCrossedIcon } from "lucide-react";
+import { hojeISO, listDiario, listInternacoes, podeEscreverNoticias } from "#/lib/painel.ts";
 import { Titulo, Vazio } from "#/components/painel.tsx";
 import { CartaoInternacao } from "#/components/internacao.tsx";
 
@@ -70,6 +70,24 @@ function Internacao() {
                 </div>
               ) : null}
             </Link>
+            {podeEscreverNoticias() ? (
+              <Link
+                to="/internacao/noticias"
+                search={(s) => ({ p: s.p })}
+                className="flex items-center gap-3 rounded-3xl border-2 border-[oklch(0.55_0.2_25)] bg-card p-4 shadow-xs md:p-5"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
+                  <MegaphoneIcon className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg leading-snug font-bold min-[400px]:text-xl">Notícias para amigos</h2>
+                  <p className="text-base leading-snug font-medium text-muted-foreground">
+                    Página com link aberto · só você escreve
+                  </p>
+                </div>
+                <ChevronRightIcon className="size-6 shrink-0 text-red-700" />
+              </Link>
+            ) : null}
             <div className="grid gap-4 md:grid-cols-2">
               {i.refeicoes.length ? (
                 <div className="rounded-3xl border bg-card p-4 shadow-xs md:p-5">
