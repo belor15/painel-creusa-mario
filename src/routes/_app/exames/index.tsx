@@ -1,15 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowLeftIcon,
   CalendarCheckIcon,
+  ChartLineIcon,
   ChevronRightIcon,
   ExternalLinkIcon,
   FileCheckIcon,
   FlaskConicalIcon,
   HourglassIcon,
 } from "lucide-react";
-import { listExames } from "#/lib/painel.ts";
+import { listEvolucao, listExames } from "#/lib/painel.ts";
 import { combina, corFaixa } from "#/lib/pessoa.ts";
 import { usePessoa } from "#/lib/use-pessoa.ts";
 import { Button } from "#/components/ui/button.tsx";
@@ -17,11 +18,16 @@ import { CORES, Etiqueta, PessoaBadge, Titulo } from "#/components/painel.tsx";
 import { cn } from "#/lib/utils.ts";
 
 export const Route = createFileRoute("/_app/exames/")({
-  loader: () => listExames(),
+  loader: async () => {
+    const [exames, evolucao] = await Promise.all([listExames(), listEvolucao()]);
+    return { exames, evolucao };
+  },
   component: Exames,
 });
 
 type Item = Awaited<ReturnType<typeof listExames>>[number];
+
+const COR_EVOLUCAO = "bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-100";
 
 const COR_SITUACAO: Record<string, string> = {
   Marcado: "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-100",
@@ -112,7 +118,7 @@ function CartaoExame({ item }: { item: Item }) {
 }
 
 function Exames() {
-  const itens = Route.useLoaderData();
+  const { exames: itens, evolucao } = Route.useLoaderData();
   const pessoa = usePessoa();
   const [grupoId, setGrupoId] = useState<string | null>(null);
   const lista = itens.filter((x) => combina(x.deQuem, pessoa));
@@ -126,6 +132,9 @@ function Exames() {
           : b.dataISO.localeCompare(a.dataISO),
       ),
   }));
+  const comparaveis = evolucao.filter(
+    (s) => combina(s.deQuem, pessoa) && s.medicoes.length > 1,
+  ).length;
   const grupo = grupos.find((g) => g.id === grupoId && g.itens.length > 0);
 
   return (
@@ -196,6 +205,33 @@ function Exames() {
               </button>
             );
           })}
+          <Link
+            to="/exames/evolucao"
+            search={(q) => ({ p: q.p })}
+            className="flex items-center gap-4 rounded-2xl border bg-card p-4 text-left shadow-xs transition hover:bg-muted md:p-5"
+          >
+            <span
+              className={cn(
+                "flex size-14 shrink-0 items-center justify-center rounded-full",
+                COR_EVOLUCAO,
+              )}
+            >
+              <ChartLineIcon className="size-7" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-xl leading-snug font-semibold">
+                Evolução dos exames
+              </span>
+              <span className="text-lg text-muted-foreground">
+                {comparaveis === 0
+                  ? "Gráficos de cada resultado"
+                  : comparaveis === 1
+                    ? "1 exame com gráfico"
+                    : `${comparaveis} exames com gráfico`}
+              </span>
+            </span>
+            <ChevronRightIcon className="size-6 shrink-0 text-muted-foreground" />
+          </Link>
         </div>
       )}
     </div>

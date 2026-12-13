@@ -703,3 +703,106 @@ export async function anotarDiario(d: {
   limparCache()
   return { ok: true }
 }
+
+// ---------- Evolução dos exames (uma linha por medição) ----------
+
+const ABA_evolucao = 'Evolução'
+
+const evolucao = { aba: ABA_evolucao, fields: {
+    deQuem: 'De quem é',
+    grupo: 'Grupo',
+    exame: 'Exame',
+    data: 'Data',
+    valor: 'Valor',
+    unidade: 'Unidade',
+    minimo: 'Mínimo',
+    maximo: 'Máximo',
+    local: 'Local',
+    link: 'Link',
+    obs: 'Observação',
+  } } as const
+
+/** "12,4" / "<0,5" / "1.250" -> número (ou null). */
+function numeroBR(v: string): number | null {
+  const t = v.replace(/[<>≤≥\s]/g, '')
+  if (t === '') return null
+  const limpo = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t
+  const n = Number(limpo)
+  return Number.isFinite(n) ? n : null
+}
+
+export type Medicao = {
+  id: string
+  dataISO: string
+  dataTexto: string
+  valor: number
+  valorTexto: string
+  minimo: number | null
+  maximo: number | null
+  local: string
+  link: string
+  obs: string
+}
+
+export type SerieExame = {
+  chave: string
+  deQuem: string
+  grupo: string
+  exame: string
+  unidade: string
+  medicoes: Array<Medicao>
+}
+
+export const GRUPOS_EVOLUCAO = [
+  'Sangue',
+  'Rim',
+  'Sais minerais',
+  'Inflamação',
+  'Açúcar',
+  'Fígado',
+  'Nutrição',
+  'Tireoide',
+  'Vitaminas',
+  'Músculo',
+]
+
+export const listEvolucao = async (): Promise<Array<SerieExame>> => {
+  const res = await listar(evolucao)
+  const mapa = new Map<string, SerieExame>()
+  for (const r of res.records) {
+    const exame = texto(r.fields.exame)
+    const deQuem = texto(r.fields.deQuem)
+    const dataISO = paraISO(texto(r.fields.data))
+    const valorTexto = texto(r.fields.valor)
+    const valor = numeroBR(valorTexto)
+    if (!exame || !dataISO || valor === null) continue
+    const chave = `${deQuem}|${exame}`
+    let s = mapa.get(chave)
+    if (!s) {
+      s = {
+        chave,
+        deQuem,
+        grupo: texto(r.fields.grupo) || 'Outros',
+        exame,
+        unidade: texto(r.fields.unidade),
+        medicoes: [],
+      }
+      mapa.set(chave, s)
+    }
+    s.medicoes.push({
+      id: r.id,
+      dataISO,
+      dataTexto: dataCurta(dataISO),
+      valor,
+      valorTexto,
+      minimo: numeroBR(texto(r.fields.minimo)),
+      maximo: numeroBR(texto(r.fields.maximo)),
+      local: texto(r.fields.local),
+      link: texto(r.fields.link),
+      obs: texto(r.fields.obs),
+    })
+  }
+  const series = [...mapa.values()]
+  for (const s of series) s.medicoes.sort((a, b) => a.dataISO.localeCompare(b.dataISO))
+  return series
+}

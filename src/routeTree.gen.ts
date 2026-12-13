@@ -17,6 +17,7 @@ import { Route as AppChecklistsIndexRouteImport } from './routes/_app/checklists
 import { Route as AppContatosIndexRouteImport } from './routes/_app/contatos/index'
 import { Route as AppDuvidasIndexRouteImport } from './routes/_app/duvidas/index'
 import { Route as AppExamesIndexRouteImport } from './routes/_app/exames/index'
+import { Route as AppExamesEvolucaoRouteImport } from './routes/_app/exames/evolucao'
 import { Route as AppInternacaoIndexRouteImport } from './routes/_app/internacao/index'
 import { Route as AppPendenciasIndexRouteImport } from './routes/_app/pendencias/index'
 import { Route as AppRelatoriosIndexRouteImport } from './routes/_app/relatorios/index'
@@ -62,6 +63,11 @@ const AppExamesIndexRoute = AppExamesIndexRouteImport.update({
   path: '/exames/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppExamesEvolucaoRoute = AppExamesEvolucaoRouteImport.update({
+  id: '/exames/evolucao',
+  path: '/exames/evolucao',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppInternacaoIndexRoute = AppInternacaoIndexRouteImport.update({
   id: '/internacao/',
   path: '/internacao/',
@@ -92,6 +98,7 @@ const AppInternacaoDiarioIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/sem-acesso': typeof SemAcessoRoute
+  '/exames/evolucao': typeof AppExamesEvolucaoRoute
   '/agenda/': typeof AppAgendaIndexRoute
   '/checklists/': typeof AppChecklistsIndexRoute
   '/contatos/': typeof AppContatosIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/sem-acesso': typeof SemAcessoRoute
   '/': typeof AppIndexRoute
+  '/exames/evolucao': typeof AppExamesEvolucaoRoute
   '/agenda': typeof AppAgendaIndexRoute
   '/checklists': typeof AppChecklistsIndexRoute
   '/contatos': typeof AppContatosIndexRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/sem-acesso': typeof SemAcessoRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/exames/evolucao': typeof AppExamesEvolucaoRoute
   '/_app/agenda/': typeof AppAgendaIndexRoute
   '/_app/checklists/': typeof AppChecklistsIndexRoute
   '/_app/contatos/': typeof AppContatosIndexRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/sem-acesso'
+    | '/exames/evolucao'
     | '/agenda/'
     | '/checklists/'
     | '/contatos/'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
   to:
     | '/sem-acesso'
     | '/'
+    | '/exames/evolucao'
     | '/agenda'
     | '/checklists'
     | '/contatos'
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/sem-acesso'
     | '/_app/'
+    | '/_app/exames/evolucao'
     | '/_app/agenda/'
     | '/_app/checklists/'
     | '/_app/contatos/'
@@ -242,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppExamesIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/exames/evolucao': {
+      id: '/_app/exames/evolucao'
+      path: '/exames/evolucao'
+      fullPath: '/exames/evolucao'
+      preLoaderRoute: typeof AppExamesEvolucaoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/internacao/': {
       id: '/_app/internacao/'
       path: '/internacao'
@@ -282,6 +301,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
+  AppExamesEvolucaoRoute: typeof AppExamesEvolucaoRoute
   AppAgendaIndexRoute: typeof AppAgendaIndexRoute
   AppChecklistsIndexRoute: typeof AppChecklistsIndexRoute
   AppContatosIndexRoute: typeof AppContatosIndexRoute
@@ -296,6 +316,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
+  AppExamesEvolucaoRoute: AppExamesEvolucaoRoute,
   AppAgendaIndexRoute: AppAgendaIndexRoute,
   AppChecklistsIndexRoute: AppChecklistsIndexRoute,
   AppContatosIndexRoute: AppContatosIndexRoute,
