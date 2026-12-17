@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   CalendarDaysIcon,
+  CarIcon,
   ClipboardCheckIcon,
   FileTextIcon,
   FlaskConicalIcon,
@@ -91,6 +92,12 @@ type Cartao = {
 
 function qtd(n: number, um: string, varios: string): string {
   return `${n} ${n === 1 ? um : varios}`;
+}
+
+/** "13:30" -> "13:30"; vazio ou sem hora (visita em casa) -> "" */
+function horaSaida(sair: string): string {
+  const m = sair.trim().match(/^(\d{1,2}):(\d{2})/);
+  return m ? `${(m[1] ?? "").padStart(2, "0")}:${m[2] ?? ""}` : "";
 }
 
 function Inicio() {
@@ -247,7 +254,15 @@ function Inicio() {
               quando={proximo.quando}
               hora={proximo.hora}
             />
-            <TituloCompromisso titulo={proximo.compromisso} />
+            <div className="min-w-0">
+              <TituloCompromisso titulo={proximo.compromisso} />
+              {horaSaida(proximo.sair) ? (
+                <p className="mt-2 flex items-center gap-2 text-base font-bold whitespace-nowrap md:text-xl">
+                  <CarIcon className="size-5 shrink-0 md:size-6" />
+                  Sair de casa às {horaSaida(proximo.sair)}
+                </p>
+              ) : null}
+            </div>
           </div>
         </Link>
       ) : null}
